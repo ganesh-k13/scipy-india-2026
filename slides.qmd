@@ -68,7 +68,7 @@ distance = np.bitwise_count(a ^ b).sum()
 [Every one of those is a real `np.bitwise_count` user today. We'll meet them.]{.dim}
 
 ::: notes
-Each bullet is a repo I show in Act IV — this is a promise, not a hypothetical.
+Each bullet is a repo I show in Act III — this is a promise, not a hypothetical.
 Timing: 1.5 min.
 :::
 
@@ -253,7 +253,7 @@ array([ 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15],
 [One of the few API arguments that ends with a proof instead of a vote.]{.dim}
 
 ::: notes
-Nice contrast with the naming fight in Act III, which ends with a vote.
+One of the few API questions here that ends with a proof rather than a vote.
 :::
 
 ## The whole feature is a seven-line form {.mid}
@@ -388,88 +388,7 @@ End of Act II — ~13 min mark. This is the act's payoff and the most
 portable lesson in the talk.
 :::
 
-# Act III — The 17-month wait {.center}
-
-## "Anyone new can use this as a template" {.mid}
-
-The second PR opened May 2022 with that note in its description.
-
-. . .
-
-Then it sat. For over a year.
-
-. . .
-
-What unstuck it was not me. It was **a user**:
-
-> This PR seems so close. Anything I can do to help get this over the finish
-> line? For certain similarity functions (like hamming distance) the bit count
-> function is the bottleneck.
-> [— a user, Nov 2022]{.attribution}
-
-::: notes
-Community lesson: the person with the use case is the one who should make
-the case. My reply at the time said exactly that — and it worked. A
-maintainer gave a thumbs-up the same day.
-:::
-
-## The naming argument (which I lost) {.mid}
-
-`bit_count` → **`bitwise_count`**, on the `bitwise_*` precedent.
-
-> `bitwise` for me fits better to binary operations: they operate bitwise on
-> *two* numbers. It doesn't seem quite fitting for a single number.
-> [— a maintainer]{.attribution}
-
-> I would have preferred something like `count_bits` ... but given the
-> `bitwise*` precedent we might as well stick with that.
-> [— another maintainer]{.attribution}
-
-::: notes
-Note that even the maintainers who chose the name weren't thrilled with it.
-That's what consensus looks like: nobody's favourite, everybody's acceptable.
-:::
-
-## The result, forever
-
-```python
-np.bitwise_count(arr)          # the ufunc
-np.int64(1023).bit_count()     # the scalar method — Python's name
-```
-
-. . .
-
-[Consistency with yourself, or consistency with Python. Pick one.]{.punchline}
-
-[I argued for Python's name and lost. I now think the loss was right.]{.dim}
-
-::: notes
-Honest self-assessment plays well, and sets up Act IV's complication:
-the standard we cited still hasn't adopted either name.
-:::
-
-## Merged. Then the long tail began. {.tight}
-
-Sep 2023: **19 files, +163 lines** for one unary ufunc.
-
-What happened *after*:
-
-| | |
-|---|---|
-| +4 days | A downstream maintainer: `bitwise_count(2, dtype='int32')` raises `TypeError` |
-| +9 months | Ships in **NumPy 2.0** (June 2024) |
-| +14 months | `ndarray.bitwise_count` — **rejected by the mailing list** — found alive in the type stubs. Phantom API deleted |
-| +18 months | Docs repositioned |
-| +33 months | Ufunc typing specialised |
-
-[Three years of follow-up commits, mostly by other people.]{.dim}
-
-::: notes
-End of Act III — ~18 min mark. The stub phantom is the beat: even the
-APIs you *reject* can leak into reality through tooling.
-:::
-
-# Act IV — Who uses it now {.center}
+# Act III — Who uses it now {.center}
 
 ## Other libraries reimplemented it
 
@@ -482,8 +401,8 @@ of their own.
 
 [My function runs on GPUs. I have never written a CUDA kernel.]{.punchline}
 
-[Not yet: the Array API standard — the precedent our name leaned on
-still hasn't adopted it.]{.dim}
+[Not yet: the Array API standard, which still has no `bitwise_count`
+of its own.]{.dim}
 
 ::: notes
 Pleasing lineage: the downstream maintainer who filed the dtype= issue on
@@ -556,10 +475,10 @@ still checkable.
 [**Adoption** latency ends when the oldest NumPy your users support has it.]{.punchline}
 
 ::: notes
-End of Act IV — ~21 min mark.
+End of Act III — ~16 min mark.
 :::
 
-# Act V — So, is it fast? {.center}
+# Act IV — So, is it fast? {.center}
 
 ## Yes: the 22× {.mid}
 
@@ -690,7 +609,7 @@ The small open bug, as a warm-up for the big one.
 [A well-specified contribution — waiting three years.]{.dim}
 
 ::: notes
-The handoff. Point at the room. ~23 min mark; Q&A from here.
+The handoff. Point at the room. ~19 min mark; Q&A from here.
 :::
 
 ## Thank you {.center .mid}

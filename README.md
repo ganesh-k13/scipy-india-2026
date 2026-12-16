@@ -41,9 +41,15 @@ Render output is gitignored — `main` stays source-only.
 | Intro | demo, why popcount, timeline | 3 min |
 | I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
-| III | the 17-month ufunc wait, naming argument, phantom stub API | 18 min |
-| IV | JAX/CuPy adoption, downstream users, the NumPy 2.0 dependency floor | 21 min |
-| V + close | 22× vs the 2× gap, VPOPCNTDQ, fusion, the handoff | 23 min |
+| III | JAX/CuPy adoption, downstream users, the NumPy 2.0 dependency floor | 16 min |
+| IV + close | 22× vs the 2× gap, VPOPCNTDQ, fusion, the handoff | 19 min |
+
+A fifth act — the 17-month wait on the ufunc PR, the `bit_count` vs
+`bitwise_count` naming argument, and the phantom `ndarray.bitwise_count` that
+survived in the type stubs — was cut to fit the 30-minute slot. It is preserved
+in git history (see the commit that removed it) if the talk is ever given in a
+longer form. The timeline slide still carries the dates, so the shape of the
+wait is visible without the act.
 
 Act II is built around three signposted questions rather than a code tour, and
 includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
