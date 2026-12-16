@@ -7,16 +7,32 @@ Slides for the accepted talk ([DFQA9E](https://cfp.scipy.in/scipy-india-2026/tal
 ## Build
 
 ```bash
-quarto render slides.qmd          # → slides.html (self-contained revealjs)
+quarto render                     # → _site/index.html (single self-contained file)
 quarto preview slides.qmd         # live-reload while editing
 ```
+
+`embed-resources: true` inlines reveal.js, the theme and all assets into one
+HTML file, so `_site/index.html` can be copied to a USB stick or opened on a
+borrowed laptop with no network and no Quarto install. Useful as a fallback on
+the day.
 
 ## Present
 
 - `quarto preview`, then press `s` in the browser for speaker view
   (speaker notes are embedded on every slide).
 - `f` fullscreen · `.` blackout · `Esc` overview.
-- PDF export: open `slides.html?print-pdf` in Chrome → Print → Save as PDF.
+- PDF export: open `_site/index.html?print-pdf` in Chrome → Print → Save as PDF.
+
+## Publish (GitHub Pages)
+
+`.github/workflows/publish.yml` renders the deck and deploys it on every push
+to `main`, so the published slides can never drift from source. Output is named
+`index.html`, so the deck is served at the Pages root URL with no redirect.
+
+One-time setup in the GitHub repo: **Settings → Pages → Source: GitHub Actions.**
+The workflow fails until that is set.
+
+Render output is gitignored — `main` stays source-only.
 
 ## Structure (5 acts, timings in speaker notes)
 

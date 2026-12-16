@@ -6,6 +6,8 @@ date: "2026-12-20"
 institute: "SciPy India 2026 · T.T. Jagannathan Auditorium, IIT Madras"
 format:
   revealjs:
+    output-file: index
+    embed-resources: true
     theme: [dark, custom.scss]
     slide-number: c/t
     code-line-numbers: true
