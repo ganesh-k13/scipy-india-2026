@@ -34,22 +34,33 @@ The workflow fails until that is set.
 
 Render output is gitignored — `main` stays source-only.
 
-## Structure (5 acts, timings in speaker notes)
+## Structure (4 acts, timings in speaker notes)
 
 | Act | Content | Ends at |
 |---|---|---|
 | Intro | demo, why popcount, timeline | 3 min |
 | I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
-| III | JAX/CuPy adoption, downstream users, the NumPy 2.0 dependency floor | 16 min |
-| IV + close | 22× vs the 2× gap, VPOPCNTDQ, fusion, the handoff | 19 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 13 min |
+| IV + close | the 22× win, the scalar kernel behind it, the handoff | 15 min |
 
-A fifth act — the 17-month wait on the ufunc PR, the `bit_count` vs
-`bitwise_count` naming argument, and the phantom `ndarray.bitwise_count` that
-survived in the type stubs — was cut to fit the 30-minute slot. It is preserved
-in git history (see the commit that removed it) if the talk is ever given in a
-longer form. The timeline slide still carries the dates, so the shape of the
-wait is visible without the act.
+### Cut for time
+
+All recoverable from git history if the talk is ever given in a longer form:
+
+- **The 17-month wait** (a whole act) — the ufunc PR sitting unreviewed, the
+  `bit_count` vs `bitwise_count` naming argument, and the phantom
+  `ndarray.bitwise_count` that survived in the type stubs. The timeline slide
+  still carries the dates, so the shape of the wait remains visible.
+- **The NumPy 2.0 dependency floor** — every observed user pinned above 2.0,
+  and the adoption-latency payoff that followed from it.
+- **The quantified performance gap** — the Muła/Kurz/Lemire 2× result, the
+  VPOPCNTDQ probe in `_simd/checks/cpu_avx512_icl.c`, and the ufunc-fusion
+  benchmarks.
+
+Note the last one: the closing slide still asserts that NumPy detects
+VPOPCNTDQ without using it, but the slide that *showed* that code is gone.
+The speaker notes flag this — be ready to back the claim verbally.
 
 Act II is built around three signposted questions rather than a code tour, and
 includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
@@ -92,8 +103,7 @@ nests `##` slides under `#` act dividers, so navigation is two-dimensional.
 
 Claims on the adoption slides are re-checked against live sources rather than
 notes. Last swept 16 Dec 2026: all seven project links return HTTP 200 with the
-`bitwise_count` usage present in the named file, and the three dependency floors
-(cf-python `requirements.txt`, bblean and FockVMC `pyproject.toml`) read as shown.
+`bitwise_count` usage present in the named file.
 
 One row was dropped in that sweep: a quantum chemistry project whose repo had
 been taken down since the proposal was written. Worth re-running the sweep
