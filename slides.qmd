@@ -494,7 +494,6 @@ my PR went on to ship their project's own implementation.
 
 | Domain | Project | Use |
 |---|---|---|
-| Quantum chemistry | OpenQP | determinant phases |
 | Climate / geospatial | [cf-python](https://github.com/NCAS-CMS/cf-python) | HEALPix cell depth |
 | Chemoinformatics | [bblean](https://github.com/mqcomplab/bblean) | fingerprint similarity |
 | Quantum many-body | [FockVMC](https://github.com/wsmxcz/FockVMC) | fermionic VMC |
@@ -506,32 +505,48 @@ my PR went on to ship their project's own implementation.
 [Project names link to source. Live on the hosted slides.]{.dim}
 
 ::: notes
-Eight of nine rows link to the exact repo and were re-verified live (HTTP
-200) on 16 Dec 2026.
+Every row links to the exact repo; all re-verified live (HTTP 200) on
+16 Dec 2026, with the usage confirmed in the source file.
 
-OpenQP is deliberately NOT linked: the repo I originally read
-(Open-Quantum-Platform/openqp, pyoqp/oqp/library/qdpt2_direct.py) has
-since been removed from that org and is not in any sibling repo, nor in
-ConstLike/openqp which is now the main OpenQP repository. If anyone asks
-where the quote on the next slide comes from, say honestly that the
-source has since moved or been taken down.
+A quantum chemistry row (OpenQP, determinant phases) was dropped: the repo
+it came from, Open-Quantum-Platform/openqp, has since been removed from
+that org, so the usage can no longer be checked. Everything on this slide
+is something an audience member can verify from their seat.
 :::
 
-## The slide I'd frame
+## Using it means dropping NumPy 1.x {.mid}
 
-A comment in a quantum chemistry package, written by a stranger:
+Look at what every one of these projects declares:
 
-> `np.bitwise_count` is NumPy 2.0 and later. pyproject declares `numpy>=1.20`,
-> **so using it directly makes every QDPT2 run die**
-> [— OpenQP, `qdpt2_direct.py`]{.attribution}
+| Project | Dependency floor |
+|---|---|
+| cf-python | `numpy>=2.0.0` |
+| bblean | `numpy>=2.0` |
+| FockVMC | `numpy>=2.4` |
 
 . . .
 
-Merged Sep 2023. Shipped Jun 2024. Usable by this project: **still not yet.**
+Merged Sep 2023. Shipped Jun 2024.
+
+To call this function at all, a project must abandon **every NumPy released
+before mid-2024** — the entire 1.x line, which its own users may still be
+pinned to.
+
+[Not one of them can reach for it and keep supporting NumPy 1.x.]{.punchline}
 
 ::: notes
-This is the "long tail of merging" from the talk title, stated by someone
-who has never heard of me.
+Checked live on 16 Dec 2026: cf-python requirements.txt line 3, bblean
+pyproject.toml line 20, FockVMC pyproject.toml line 25.
+
+Be careful with the causation here. I am NOT claiming these projects raised
+their floor BECAUSE of bitwise_count — NumPy 2.0 floors are common for many
+reasons. The honest claim is the constraint: you cannot use this function
+and support 1.x, and every observed user is in fact above that line.
+
+If asked: an earlier version of this talk quoted a quantum chemistry package
+carrying a hand-written fallback for exactly this reason, but that repo has
+since been taken down, so I replaced the anecdote with evidence that is
+still checkable.
 :::
 
 ## {.center}

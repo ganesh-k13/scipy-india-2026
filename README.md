@@ -42,7 +42,7 @@ Render output is gitignored — `main` stays source-only.
 | I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
 | III | the 17-month ufunc wait, naming argument, phantom stub API | 18 min |
-| IV | JAX/CuPy adoption, downstream users, the OpenQP quote | 21 min |
+| IV | JAX/CuPy adoption, downstream users, the NumPy 2.0 dependency floor | 21 min |
 | V + close | 22× vs the 2× gap, VPOPCNTDQ, fusion, the handoff | 23 min |
 
 Act II is built around three signposted questions rather than a code tour, and
@@ -81,6 +81,17 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 `?fragments=false` reveals all incremental content at once, so the screenshot
 shows the fullest state of the slide. Slide coordinates are `#/h/v` — Quarto
 nests `##` slides under `#` act dividers, so navigation is two-dimensional.
+
+## Verification
+
+Claims on the adoption slides are re-checked against live sources rather than
+notes. Last swept 16 Dec 2026: all seven project links return HTTP 200 with the
+`bitwise_count` usage present in the named file, and the three dependency floors
+(cf-python `requirements.txt`, bblean and FockVMC `pyproject.toml`) read as shown.
+
+One row was dropped in that sweep: a quantum chemistry project whose repo had
+been taken down since the proposal was written. Worth re-running the sweep
+shortly before the talk.
 
 ## Attribution
 
