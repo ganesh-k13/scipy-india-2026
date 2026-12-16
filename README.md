@@ -42,7 +42,7 @@ Render output is gitignored — `main` stays source-only.
 | I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
 | III | JAX/CuPy adoption, downstream users in the wild | 13 min |
-| IV + close | measured cost vs a 1-op loop, the PR's misleading 22×, the missing AVX-512 target, the handoff | 17 min |
+| IV | what it costs vs a 1-op loop, and the kernel behind it | 15 min |
 
 ### Cut for time
 
@@ -54,10 +54,15 @@ All recoverable from git history if the talk is ever given in a longer form:
   still carries the dates, so the shape of the wait remains visible.
 - **The NumPy 2.0 dependency floor** — every observed user pinned above 2.0,
   and the adoption-latency payoff that followed from it.
-- **The Muła/Kurz/Lemire 2× result** and the ufunc-fusion benchmarks.
+- **Everything pitching future contributions** — the missing AVX-512 build
+  target, the `dtype=` promoter bug, the Muła/Kurz/Lemire 2× result, the
+  ufunc-fusion benchmarks, and the "here is a good first issue" handoff. Cut
+  as confusing: the performance argument needs more nuance than a 30-minute
+  talk can carry, and half-explained it invites the wrong question.
 
-The VPOPCNTDQ slide was cut and then **restored** after fact-checking: the
-claim is true and sharper than first written (see Performance claims below).
+The talk now ends on what the function costs and how it is built, not on an
+ask. Note this diverges from the accepted abstract, which says the session
+"ends with an open contribution for attendees to take on" — see below.
 
 Act II is built around three signposted questions rather than a code tour, and
 includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
@@ -112,18 +117,23 @@ identical memory traffic — on 8 MB (cache-resident) arrays, M3 Pro, NumPy
 At 64 MB all three converge to memory bandwidth, so a faster kernel buys
 nothing at that size. Re-run before the talk if the machine changes.
 
-Two claims were corrected during fact-checking:
+Two findings from fact-checking. Neither is in the deck any more, but both
+are worth keeping — the first is a trap, the second is a real open question.
 
-- **The PR's 22× is not a user-visible speedup.** The comparison was
+- **The PR's 22× is not a user-visible speedup.** That comparison was
   `enh_16325_popcount_ufunc_before` against `enh_16325_popcount_ufunc` —
-  both branches of the same unmerged PR. The 269 µs baseline never shipped.
-  The deck now says so explicitly instead of using 22× as a headline.
-- **"NumPy detects VPOPCNTDQ but doesn't use it" is true**, and the reason is
-  stronger than compiler choice: `loops_autovec.dispatch.c.src` is only built
-  for `X86_V3, X86_V2, NEON, VSX2, VX, LSX` (meson.build:1188) — no AVX-512
-  target at all. The only `AVX512_ICL` build target in the tree is
-  `use_intel_sort` (meson.build:981). The slide is phrased as an open
-  question, since the gap is measured but VPOPCNTDQ is not proven to close it.
+  both branches of the same unmerged PR. The 269 µs baseline never shipped,
+  so quoting 22× implies an improvement users never experienced. Do not put
+  it on a slide.
+- **NumPy detects AVX-512 vector popcount and never builds `bitwise_count`
+  for it.** `loops_autovec.dispatch.c.src` is compiled only for
+  `X86_V3, X86_V2, NEON, VSX2, VX, LSX` (meson.build:1188) — no AVX-512
+  target, so the instruction cannot be emitted for this loop regardless of
+  compiler. The only `AVX512_ICL` build target in the tree is
+  `use_intel_sort` (meson.build:981), and `NPY_CPU_FEATURE_AVX512_ICL` is a
+  real runtime-detected feature. Whether VPOPCNTDQ would actually help is
+  unmeasured; `uint32` is already at parity, so any win is likely confined
+  to `uint8`/`uint64`. Genuine first-issue material if ever needed.
 
 ## Verification
 

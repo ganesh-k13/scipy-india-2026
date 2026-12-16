@@ -464,30 +464,7 @@ natively, byte-wise, so it is the one I would most expect to already be
 optimal. It isn't. I don't have a disassembly to explain why.
 :::
 
-## The 22× on the PR is not what it looks like {.mid}
-
-During review, a maintainer restructured the loops for auto-vectorization
-and posted a table: `uint8` **269 µs → 11.9 µs**, a 22× win.
-
-. . .
-
-Both numbers come from **branches of the same unmerged PR.**
-
-The 269 µs version was a draft. **No release ever contained it.**
-
-[Review made the loop 4–22× faster than its first attempt. Users only ever
-saw the fast one.]{.punchline}
-
-::: notes
-The comparison was `spin bench --compare enh_16325_popcount_ufunc_before`
-against `enh_16325_popcount_ufunc` — both feature branches.
-
-Worth saying plainly: I nearly put that 22× on a slide as the headline.
-It is a real measurement that answers a different question than the one
-an audience hears. Read whose branches a benchmark compares.
-:::
-
-## No: here is the entire kernel {.mid}
+## And here is the entire kernel {.mid}
 
 ```c
 NPY_NO_EXPORT void NPY_CPU_DISPATCH_CURFX(@TYPE@_bitwise_count)
@@ -509,81 +486,8 @@ popcnt instruction without additional optimizations" — but I have not
 disassembled the ARM build, and the uint32 parity result suggests the
 compiler is doing a good job there.
 
-The honest framing: this is a compiler-trust strategy, and it largely
-works. The next slide is where it stops.
-:::
-
-## NumPy already knows about the instruction {.mid}
-
-`numpy/_core/src/_simd/checks/cpu_avx512_icl.c`:
-
-```c
-/* BITALG */   a = _mm512_popcnt_epi8(a);
-/* VPOPCNTDQ */ a = _mm512_popcnt_epi64(a);
-```
-
-NumPy probes for AVX-512 vector popcount, and exposes it as
-`NPY_CPU_FEATURE_AVX512_ICL`. It is a real, dispatched-on feature.
-
-. . .
-
-But `bitwise_count`'s loop is only ever **built** for:
-
-`X86_V3` · `X86_V2` · `NEON` · `VSX2` · `VX` · `LSX`
-
-[No AVX-512 target. The instruction is detected, used for sorting, and
-never compiled in for counting bits.]{.punchline}
-
-::: notes
-Verified in numpy main on 16 Dec 2026: meson.build line 1188 lists the
-dispatch targets for loops_autovec.dispatch.c.src, and X86_V3 is the psABI
-level (AVX2+FMA), not AVX-512. The only AVX512_ICL build target in the whole
-tree is use_intel_sort at line 981.
-
-Caveat I should state if pushed: this is a missing opportunity, not a proven
-win. My own uint32 numbers say the AVX2 path is already at the floor, so
-VPOPCNTDQ would most likely help uint8 and uint64 rather than everything.
-The published 2x result (Mula/Kurz/Lemire) is x86 AVX2 vs scalar popcnt in a
-tight microbenchmark, which is not the same question.
-:::
-
-# The close {.center}
-
-## Still not done — and that's the point
-
-```python
->>> np.bitwise_count(2, dtype='int32')
-TypeError: No loop matching the specified signature and casting
-was found for ufunc bitwise_count
-```
-
-`dtype=` means *operation* dtype, not *output* dtype. Fixing it needs a promoter.
-
-::: notes
-The small open bug, as a warm-up for the big one.
-:::
-
-## {.center}
-
-[NumPy detects vector popcount. It never builds `bitwise_count` for it.]{.punchline}
-
-. . .
-
-[`uint8` is 2.4× off a one-operation loop. Nobody has checked whether
-AVX-512 closes that, on any platform.]{.dim}
-
-[That is a well-specified first contribution, and it has been open since 2023.]{.dim}
-
-::: notes
-The handoff. Point at the room. ~17 min mark; Q&A from here.
-
-Phrased as an open *question*, not a promised win — I have measured that
-the gap exists for uint8 and uint64, not that VPOPCNTDQ is what closes it.
-That is exactly what makes it a good first issue: the measurement is the
-work.
-
-The evidence slide (the probe in _simd/checks/cpu_avx512_icl.c and the
-dispatch-target list) is back in Act IV, so this is shown, not asserted.
+The honest framing: this is a compiler-trust strategy, and on these
+numbers it largely works. That is the note to end Act IV on.
 :::
 
 ## Thank you {.center .mid}
@@ -594,11 +498,12 @@ dispatch-target list) is back in Act IV, so this is shown, not asserted.
 |---|---|
 | The ufunc PR | numpy/numpy **#21429** |
 | The scalar PR | numpy/numpy **#19355** |
-| Vectorised popcount | Muła, Kurz & Lemire — **arXiv:1611.07612** |
 | These slides | *(link after publish)* |
 
 [Questions — or tell me what *your* bottleneck ufunc is.]{.dim}
 
 ::: notes
+~15 min mark; Q&A from here.
+
 Invite Q&A toward "what would you add or speed up" — recruits contributors.
 :::
