@@ -43,7 +43,7 @@ Open with the demo, not the history. One function, trivially describable.
 Then the numbers land harder. Timing: 30s.
 :::
 
-## Why would anyone care about counting bits?
+## Why would anyone care about counting bits? {.mid}
 
 Pack anything into bits, and **popcount becomes your distance metric**:
 
@@ -72,7 +72,7 @@ Each bullet is a repo I show in Act IV — this is a promise, not a hypothetical
 Timing: 1.5 min.
 :::
 
-## The timeline {.smaller}
+## The timeline {.mid}
 
 | | |
 |---|---|
@@ -132,7 +132,7 @@ Frame this as the system working well, not as a grievance. The care is
 what keeps NumPy usable for everyone downstream.
 :::
 
-## What the mailing list decided {.smaller}
+## What the mailing list decided {.mid}
 
 I asked for a function. What came back was narrower:
 
@@ -214,7 +214,7 @@ Ask for hands. Most say 8 — all bits set in two's complement.
 Don't reveal yet; next slide.
 :::
 
-## Question 1: what comes out?
+## Question 1: what comes out? {.mid}
 
 ::: {.quiz}
 `np.uint8(1)`
@@ -237,7 +237,7 @@ The point: "small" functions still carry irreversible semantic choices.
 This is the slide that makes API design feel real.
 :::
 
-## And the output dtype is provable
+## And the output dtype is provable {.mid}
 
 A 64-bit integer has at most **64** set bits.
 
@@ -256,7 +256,7 @@ array([ 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15],
 Nice contrast with the naming fight in Act III, which ends with a vote.
 :::
 
-## The whole feature is a seven-line form
+## The whole feature is a seven-line form {.mid}
 
 `numpy/_core/code_generators/generate_umath.py`:
 
@@ -291,7 +291,7 @@ How do you count 64 bits without 64 iterations?
 Set up the ladder. This is the fun slide of Act II.
 :::
 
-## The fallback ladder
+## The fallback ladder {.mid}
 
 ::: {.ladder}
 ::: incremental
@@ -316,7 +316,7 @@ Don't show the raw #if/#elif wall — the ladder *is* the content.
 If someone asks, the real macro is in npy_math_internal.h.src.
 :::
 
-## Tier 3: the 1960s trick still works
+## Tier 3: the 1960s trick still works {.mid}
 
 ```c
 a = a - ((a >> 1) & MAGIC[0]);                /* count pairs    */
@@ -390,7 +390,7 @@ portable lesson in the talk.
 
 # Act III — The 17-month wait {.center}
 
-## "Anyone new can use this as a template"
+## "Anyone new can use this as a template" {.mid}
 
 The second PR opened May 2022 with that note in its description.
 
@@ -413,7 +413,7 @@ the case. My reply at the time said exactly that — and it worked. A
 maintainer gave a thumbs-up the same day.
 :::
 
-## The naming argument (which I lost)
+## The naming argument (which I lost) {.mid}
 
 `bit_count` → **`bitwise_count`**, on the `bitwise_*` precedent.
 
@@ -448,7 +448,7 @@ Honest self-assessment plays well, and sets up Act IV's complication:
 the standard we cited still hasn't adopted either name.
 :::
 
-## Merged. Then the long tail began. {.smaller}
+## Merged. Then the long tail began. {.tight}
 
 Sep 2023: **19 files, +163 lines** for one unary ufunc.
 
@@ -490,7 +490,7 @@ Pleasing lineage: the downstream maintainer who filed the dtype= issue on
 my PR went on to ship their project's own implementation.
 :::
 
-## In the wild — none of these people know me {.smaller}
+## In the wild — none of these people know me {.mid}
 
 | Domain | Project | Use |
 |---|---|---|
@@ -537,7 +537,7 @@ End of Act IV — ~21 min mark.
 
 # Act V — So, is it fast? {.center}
 
-## Yes: the 22× {.smaller}
+## Yes: the 22× {.mid}
 
 Aug 2023: a maintainer restructures the loops for auto-vectorization
 (AVX2, GCC 13.2):
@@ -555,7 +555,7 @@ Aug 2023: a maintainer restructures the loops for auto-vectorization
 Lead with the win before the asterisk.
 :::
 
-## No: here is the entire kernel
+## No: here is the entire kernel {.mid}
 
 ```c
 NPY_NO_EXPORT void NPY_CPU_DISPATCH_CURFX(@TYPE@_bitwise_count)
@@ -615,7 +615,7 @@ NumPy **probes for the vector popcount instruction** as a CPU feature check.
 The irony slide. The capability detection exists; the loop doesn't take it.
 :::
 
-## And the gap nobody counts: fusion {.smaller}
+## And the gap nobody counts: fusion {.tight}
 
 ```python
 np.bitwise_count(a ^ b).sum()   # 3 passes, 1 materialised temp
@@ -669,7 +669,7 @@ The small open bug, as a warm-up for the big one.
 The handoff. Point at the room. ~23 min mark; Q&A from here.
 :::
 
-## Thank you {.center}
+## Thank you {.center .mid}
 
 **Ganesh Kathiresan** · NumPy contributor
 

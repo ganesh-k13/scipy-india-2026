@@ -47,9 +47,40 @@ Render output is gitignored — `main` stays source-only.
 
 Act II is built around three signposted questions rather than a code tour, and
 includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
-of hands for `8` vs `1`) before the reveal. Dense slides are split so nothing
-overflows at the 30px root font size; `.smaller` is applied to the table-heavy
-ones.
+of hands for `8` vs `1`) before the reveal.
+
+### Slide density tiers
+
+Sparse slides run at the full 38px root size for back-of-room legibility; only
+dense slides opt down, via a class on the heading:
+
+| Class | Size | Used for |
+|---|---|---|
+| *(none)* | 38px | most slides — quotes, single points, act dividers |
+| `{.mid}` | 0.92em | moderate tables and code+prose slides |
+| `{.tight}` | 0.84em | the two densest tables (long tail, fusion) |
+
+Tiers are calibrated so dense slides fill ~520px of the ~620px content box,
+matching the visual weight of the full-size slides. Verified by screenshotting
+each tier headless — see "Checking for overflow" below.
+
+Note: the tier classes are deliberately **not** named `.smaller`. Quarto ships
+`.reveal .slides section.smaller{font-size:0.7em}`, which outranks a custom
+`.reveal section.smaller` on specificity and silently wins.
+
+### Checking for overflow
+
+```bash
+quarto render
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless --disable-gpu --window-size=1050,700 \
+  --screenshot=/tmp/slide.png \
+  "file://$PWD/_site/index.html?fragments=false#/4/4"
+```
+
+`?fragments=false` reveals all incremental content at once, so the screenshot
+shows the fullest state of the slide. Slide coordinates are `#/h/v` — Quarto
+nests `##` slides under `#` act dividers, so navigation is two-dimensional.
 
 ## Attribution
 

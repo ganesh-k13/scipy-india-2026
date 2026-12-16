@@ -9,8 +9,11 @@ $link-color: #6db3f2;
 
 $presentation-heading-color: #f5f8fa;
 $presentation-heading-font-weight: 650;
-$presentation-font-size-root: 30px;
-$code-block-font-size: 0.55em;
+
+// Sparse slides get full size for back-of-room legibility.
+// Dense slides opt down via {.smaller} or {.tight} — see slides.qmd.
+$presentation-font-size-root: 38px;
+$code-block-font-size: 0.6em;
 
 /*-- scss:rules --*/
 
@@ -19,8 +22,17 @@ $code-block-font-size: 0.55em;
 }
 
 .reveal h2 {
-  font-size: 1.35em;
+  font-size: 1.3em;
   margin-bottom: 0.5em;
+}
+
+// Density tiers. Everything below is sized in em so it scales with these.
+.reveal .slides section.mid {
+  font-size: 0.92em;
+}
+
+.reveal .slides section.tight {
+  font-size: 0.84em;
 }
 
 .reveal .slide blockquote {
@@ -28,7 +40,7 @@ $code-block-font-size: 0.55em;
   background: #1d2733;
   padding: 0.4em 0.9em;
   font-style: italic;
-  font-size: 0.9em;
+  font-size: 0.92em;
   margin: 0.5em 0;
 }
 
@@ -67,7 +79,7 @@ $code-block-font-size: 0.55em;
 }
 
 .reveal table {
-  font-size: 0.72em;
+  font-size: 0.8em;
   margin: 0.4em 0;
 }
 
