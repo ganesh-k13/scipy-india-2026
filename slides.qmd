@@ -1,0 +1,683 @@
+---
+title: "Inside NumPy's `np.bitwise_count`"
+subtitle: "API design, SIMD dispatch, and the long tail of merging"
+author: "Ganesh Kathiresan · NumPy contributor"
+date: "2026-12-20"
+institute: "SciPy India 2026 · T.T. Jagannathan Auditorium, IIT Madras"
+format:
+  revealjs:
+    theme: [dark, custom.scss]
+    slide-number: c/t
+    code-line-numbers: true
+    highlight-style: github-dark
+    transition: fade
+    transition-speed: fast
+    hash: true
+    controls: false
+    progress: true
+    center-title-slide: true
+    footer: "`np.bitwise_count` · SciPy India 2026"
+execute:
+  echo: true
+  eval: false
+---
+
+# {.center}
+
+[The whole talk in one line]{.act-marker}
+
+```python
+>>> import numpy as np
+>>> np.bitwise_count(np.uint8(0b1011_0010))
+3
+```
+
+. . .
+
+[Counting set bits. 27 months. 77 review comments. 26 changed files.]{.punchline}
+
+::: notes
+Open with the demo, not the history. One function, trivially describable.
+Then the numbers land harder. Timing: 30s.
+:::
+
+## Why would anyone care about counting bits?
+
+Pack anything into bits, and **popcount becomes your distance metric**:
+
+```python
+# Hamming distance between two packed fingerprints
+distance = np.bitwise_count(a ^ b).sum()
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+- Molecular fingerprints
+- LSH signatures
+- Perceptual hashes
+:::
+::: {.column width="50%"}
+- Determinant phases
+- Bitboards (chess)
+- HEALPix cell depth
+:::
+::::
+
+[Every one of those is a real `np.bitwise_count` user today. We'll meet them.]{.dim}
+
+::: notes
+Each bullet is a repo I show in Act IV — this is a promise, not a hypothetical.
+Timing: 1.5 min.
+:::
+
+## The timeline {.smaller}
+
+| | |
+|---|---|
+| May 2020 | Feature request filed |
+| **Jun 2021** | **First PR opened** |
+| Nov 2021 | Scalar method merged → NumPy 1.22 |
+| **May 2022** | **Second PR opened — the ufunc** |
+| Sep 2023 | Ufunc merged |
+| **Jun 2024** | **Shipped in NumPy 2.0** |
+| Nov 2024 | Phantom API deleted from type stubs |
+| 2026 | Typing still being refined |
+
+[Merging was roughly the midpoint.]{.punchline}
+
+::: notes
+Set the frame: this talk's thesis is that the code is the easy half.
+Timing: 1 min. End of intro — 3 min mark.
+:::
+
+# Act I — The hardest part isn't the code {.center}
+
+## The first substantive review comment
+
+> This PR feels a bit disconnected from the desire to avoid adding any more
+> functionality to NumPy's namespace... **Maybe this should live somewhere in
+> SciPy?**
+> [— a maintainer, June 2021]{.attribution}
+
+. . .
+
+Not a question about whether the code was *correct*.
+
+A question about whether the code should **exist**.
+
+::: notes
+Key beat: the first gate is namespace economics, not correctness.
+NumPy has tens of millions of users; every public name is forever.
+:::
+
+## Why the bar is set so high
+
+::: incremental
+- Every name in `np.*` is a **permanent maintenance commitment**
+- Deprecating anything at NumPy's scale takes *years* — and still breaks someone
+- The Array API standard was nudging the ecosystem to **converge**, not expand
+:::
+
+. . .
+
+So new functions need a **champion**: someone to make the case, in public,
+in writing.
+
+[That turned out to be most of the work.]{.dim}
+
+::: notes
+Frame this as the system working well, not as a grievance. The care is
+what keeps NumPy usable for everyone downstream.
+:::
+
+## What the mailing list decided {.smaller}
+
+I asked for a function. What came back was narrower:
+
+| Asked for | Verdict |
+|---|---|
+| `np.bit_count(arr)` | ❌ no top-level function |
+| `ndarray.bit_count()` | ❌ no array method |
+| `np.int32(x).bit_count()` | ✅ **integer scalar method only** |
+
+> There was no negative response either, but **I interpret the lack of positive
+> response as "no support."**
+> [— a maintainer, reading the thread]{.attribution}
+
+::: notes
+The most quotable line of Act I. Pause on it.
+:::
+
+## {.center}
+
+[In open source, silence is an answer.]{.punchline}
+
+::: notes
+Let this breathe for a beat. It's the takeaway of Act I.
+:::
+
+## Merged — with an asterisk
+
+Scalar method merged Nov 2021, into NumPy 1.22:
+
+> This PR does currently **not** include ufunc versions of these functions.
+> Although it does lay some ground-work that would make creating those ufuncs
+> much easier.
+> [— the maintainer who merged it]{.attribution}
+
+. . .
+
+Four months of review bought me a method on scalars —
+and permission to come back later for the real thing.
+
+::: notes
+End of Act I — ~8 min mark.
+Transition: "So what did the C actually have to do?"
+:::
+
+# Act II — What the C actually does {.center}
+
+## Three questions the C has to answer
+
+::: incremental
+1. **What type comes out?**
+2. **How do you count bits without looking at them one at a time?**
+3. **What breaks when you try?**
+:::
+
+. . .
+
+[Spoiler: the answer to (3) is "Windows."]{.dim}
+
+::: notes
+Signpost Act II so the code never feels like a tour. Each question gets
+a payoff. Keep energy up — this is the technical middle, and it needs a
+spine or the room drifts.
+:::
+
+## Question 1: what comes out? {.center}
+
+[Quick — what does this return?]{.dim}
+
+[`np.bitwise_count(np.int8(-1))`]{.quiz}
+
+. . .
+
+::: {.quiz}
+`8`?&nbsp;&nbsp;&nbsp; or &nbsp;&nbsp;&nbsp;`1`?
+:::
+
+::: notes
+Ask for hands. Most say 8 — all bits set in two's complement.
+Don't reveal yet; next slide.
+:::
+
+## Question 1: what comes out?
+
+::: {.quiz}
+`1`
+:::
+
+```c
+/* Return popcount of abs(a) */
+return npy_popcountu(a < 0 ? -a : a);
+```
+
+Signed input counts the bits of `abs(a)` — **not** the two's-complement bits.
+
+. . .
+
+Somebody had to *decide* that. It's documented behaviour now,
+and it will be for as long as NumPy exists.
+
+::: notes
+The point: "small" functions still carry irreversible semantic choices.
+This is the slide that makes API design feel real.
+:::
+
+## And the output dtype is provable
+
+A 64-bit integer has at most **64** set bits.
+
+No object loop in the fast path ⇒ the answer can never exceed 64 ⇒
+`uint8` is provably enough.
+
+```python
+>>> np.bitwise_count(np.array([2**i - 1 for i in range(16)]))
+array([ 0,  1,  2, ..., 15], dtype=uint8)
+```
+
+[One of the few API arguments that ends with a proof instead of a vote.]{.dim}
+
+::: notes
+Nice contrast with the naming fight in Act III, which ends with a vote.
+:::
+
+## The whole feature is a seven-line form
+
+`numpy/_core/code_generators/generate_umath.py`:
+
+```python
+'bitwise_count':
+    Ufunc(1, 1, None,
+          docstrings.get('numpy._core.umath.bitwise_count'),
+          None,
+          TD(ints, dispatch=[('loops_autovec', ints)], out='B'),
+          TD(P, f='bit_count'),
+          ),
+```
+
+::: incremental
+- `1, 1, None` — one in, one out, no identity
+- `out='B'` — the `uint8` we just proved
+- `TD(P, f='bit_count')` — object dtype defers to **Python's own** `int.bit_count`
+:::
+
+::: notes
+This dict entry generates the loops, the registration, the docstring binding.
+This is literally the template I pointed new contributors at.
+:::
+
+## Question 2: counting bits, fast {.center}
+
+How do you count 64 bits without 64 iterations?
+
+[NumPy asks three times, in order.]{.dim}
+
+::: notes
+Set up the ladder. This is the fun slide of Act II.
+:::
+
+## The fallback ladder
+
+::: {.ladder}
+::: incremental
+**1. Ask the hardware.**
+&nbsp;&nbsp;&nbsp;`__builtin_popcount()` → a single `POPCNT` instruction. One cycle.
+
+**2. Ask the other compiler.**
+&nbsp;&nbsp;&nbsp;MSVC spells it `__popcnt`. On 32-bit Windows there's no 64-bit
+version — so split the word, count both halves, add.
+
+**3. Do it yourself.**
+&nbsp;&nbsp;&nbsp;No instruction? Fall back to a bit-twiddling trick from the 1960s.
+:::
+:::
+
+. . .
+
+[Three tiers, one `#if`. Every clause is a scar.]{.dim}
+
+::: notes
+Don't show the raw #if/#elif wall — the ladder *is* the content.
+If someone asks, the real macro is in npy_math_internal.h.src.
+:::
+
+## Tier 3: the 1960s trick still works
+
+```c
+a = a - ((a >> 1) & MAGIC[0]);                /* count pairs    */
+a = (a & MAGIC[1]) + ((a >> 2) & MAGIC[1]);   /* count nibbles  */
+a = (a + (a >> 4)) & MAGIC[2];                /* count bytes    */
+return (a * MAGIC[3]) >> 56;                  /* sum the bytes  */
+```
+
+**SWAR** — *SIMD Within A Register*.
+
+Divide and conquer on the bits themselves: sum adjacent 1-bit fields,
+then 2-bit, then 4-bit. The final multiply smears all byte-sums into the top byte.
+
+[~12 operations. No branches. No lookup table. No SIMD unit required.]{.dim}
+
+::: notes
+30 seconds of joy for the bit-twiddling fans. This is the crowd-pleaser
+of Act II — deliver it with some delight.
+:::
+
+## Question 3: what breaks? {.center}
+
+Three bugs, escalating.
+
+::: notes
+Final beat of Act II. Keep it brisk — these are story beats, not debugging.
+:::
+
+## Breakage 1 & 2: the quiet ones
+
+::: incremental
+**A missing cast silently upcast 16-bit inputs.**
+Caught by exactly one test case: 16 bits, nine of them set.
+
+**32-bit Windows had no `__popcnt64`.**
+Hence tier 2's split-and-add. A whole branch of the ladder exists
+because of one platform.
+:::
+
+. . .
+
+[Both found by CI. The system worked.]{.dim}
+
+::: notes
+Deliberately understated, so breakage 3 lands harder.
+:::
+
+## Breakage 3: the green CI that lied
+
+Days **after** merge, a packager hit:
+
+```text
+error C3861: '__popcnt16': identifier not found
+```
+
+. . .
+
+CI had been green the whole time.
+
+NumPy had moved vs2017 → vs2019 **three days before the merge**.
+The packager was still on vs2017.
+
+. . .
+
+[A green CI badge is a claim about your matrix, not about reality.]{.punchline}
+
+::: notes
+End of Act II — ~13 min mark. This is the act's payoff and the most
+portable lesson in the talk.
+:::
+
+# Act III — The 17-month wait {.center}
+
+## "Anyone new can use this as a template"
+
+The second PR opened May 2022 with that note in its description.
+
+. . .
+
+Then it sat. For over a year.
+
+. . .
+
+What unstuck it was not me. It was **a user**:
+
+> This PR seems so close. Anything I can do to help get this over the finish
+> line? For certain similarity functions (like hamming distance) the bit count
+> function is the bottleneck.
+> [— a user, Nov 2022]{.attribution}
+
+::: notes
+Community lesson: the person with the use case is the one who should make
+the case. My reply at the time said exactly that — and it worked. A
+maintainer gave a thumbs-up the same day.
+:::
+
+## The naming argument (which I lost)
+
+`bit_count` → **`bitwise_count`**, on the `bitwise_*` precedent.
+
+> `bitwise` for me fits better to binary operations: they operate bitwise on
+> *two* numbers. It doesn't seem quite fitting for a single number.
+> [— a maintainer]{.attribution}
+
+> I would have preferred something like `count_bits` ... but given the
+> `bitwise*` precedent we might as well stick with that.
+> [— another maintainer]{.attribution}
+
+::: notes
+Note that even the maintainers who chose the name weren't thrilled with it.
+That's what consensus looks like: nobody's favourite, everybody's acceptable.
+:::
+
+## The result, forever
+
+```python
+np.bitwise_count(arr)          # the ufunc
+np.int64(1023).bit_count()     # the scalar method — Python's name
+```
+
+. . .
+
+[Consistency with yourself, or consistency with Python. Pick one.]{.punchline}
+
+[I argued for Python's name and lost. I now think the loss was right.]{.dim}
+
+::: notes
+Honest self-assessment plays well, and sets up Act IV's complication:
+the standard we cited still hasn't adopted either name.
+:::
+
+## Merged. Then the long tail began. {.smaller}
+
+Sep 2023: **19 files, +163 lines** for one unary ufunc.
+
+What happened *after*:
+
+| | |
+|---|---|
+| +4 days | A downstream maintainer: `bitwise_count(2, dtype='int32')` raises `TypeError` |
+| +9 months | Ships in **NumPy 2.0** (June 2024) |
+| +14 months | `ndarray.bitwise_count` — **rejected by the mailing list** — found alive in the type stubs. Phantom API deleted |
+| +18 months | Docs repositioned |
+| +33 months | Ufunc typing specialised |
+
+[Three years of follow-up commits, mostly by other people.]{.dim}
+
+::: notes
+End of Act III — ~18 min mark. The stub phantom is the beat: even the
+APIs you *reject* can leak into reality through tooling.
+:::
+
+# Act IV — Who uses it now {.center}
+
+## Other libraries reimplemented it
+
+**JAX** — `jnp.bitwise_count`, documented, tested, plus two follow-up PRs
+of their own.
+
+**CuPy** — a real CUDA kernel.
+
+. . .
+
+[My function runs on GPUs. I have never written a CUDA kernel.]{.punchline}
+
+[Not yet: the Array API standard — the precedent our name leaned on
+still hasn't adopted it.]{.dim}
+
+::: notes
+Pleasing lineage: the downstream maintainer who filed the dtype= issue on
+my PR went on to ship their project's own implementation.
+:::
+
+## In the wild — none of these people know me {.smaller}
+
+| Domain | Project | Use |
+|---|---|---|
+| Quantum chemistry | OpenQP | determinant phases |
+| Climate / geospatial | cf-python | HEALPix cell depth |
+| Chemoinformatics | bblean | fingerprint similarity |
+| Quantum many-body | FockVMC | fermionic VMC |
+| Post-quantum crypto | ML-DSA analysis | side-channel leakage |
+| Vector search | np-sims | **by the user who unstuck the PR** |
+| Image dedup | DeepixLab | perceptual hash distance |
+| Game engines | Reversi, Avalanche | bitboard mobility |
+
+::: notes
+Every row verified on GitHub. The np-sims row closes a loop: the user who
+pushed the PR over the line shipped a library built on it.
+:::
+
+## The slide I'd frame
+
+A comment in a quantum chemistry package, written by a stranger:
+
+> `np.bitwise_count` is NumPy 2.0 and later. pyproject declares `numpy>=1.20`,
+> **so using it directly makes every QDPT2 run die**
+> [— OpenQP, `qdpt2_direct.py`]{.attribution}
+
+. . .
+
+Merged Sep 2023. Shipped Jun 2024. Usable by this project: **still not yet.**
+
+::: notes
+This is the "long tail of merging" from the talk title, stated by someone
+who has never heard of me.
+:::
+
+## {.center}
+
+[Review latency ends at merge.]{.dim}
+
+[**Adoption** latency ends when the oldest NumPy your users support has it.]{.punchline}
+
+::: notes
+End of Act IV — ~21 min mark.
+:::
+
+# Act V — So, is it fast? {.center}
+
+## Yes: the 22× {.smaller}
+
+Aug 2023: a maintainer restructures the loops for auto-vectorization
+(AVX2, GCC 13.2):
+
+| dtype | before | after | speedup |
+|---|---|---|---|
+| `uint8` | 269 µs | **11.9 µs** | **22×** |
+| `uint32` | 679 µs | 75.1 µs | 9.0× |
+| `int32` | 621 µs | 108 µs | 5.7× |
+| `int64` | 564 µs | 121 µs | 4.7× |
+
+[The fastest bitcount you can reach from Python without writing C.]{.dim}
+
+::: notes
+Lead with the win before the asterisk.
+:::
+
+## No: here is the entire kernel
+
+```c
+NPY_NO_EXPORT void NPY_CPU_DISPATCH_CURFX(@TYPE@_bitwise_count)
+(char **args, npy_intp const *dimensions, npy_intp const *steps, void *func)
+{
+    UNARY_LOOP_FAST(@type@, npy_ubyte, *out = npy_popcount@c@(in));
+}
+```
+
+A **scalar** popcount per element. Vectorization is delegated to the compiler —
+which emits plain `POPCNT`, not a vectorized algorithm.
+
+::: notes
+The maintainer who added the auto-vectorization said this himself on the
+PR: GCC "defaulted to using the standard popcnt instruction without
+additional optimizations."
+:::
+
+## There is a documented 2× sitting there
+
+Muła, Kurz & Lemire (*The Computer Journal*, 2018):
+
+> a vectorized approach **can be twice as fast as using the dedicated
+> instructions** on recent Intel processors
+> [— arXiv:1611.07612]{.attribution}
+
+. . .
+
+And the margin **grows** for workloads that need extra boolean ops.
+
+Their example: the **Jaccard index**.
+
+[Which is exactly what the fingerprint and vector-search users are computing.]{.dim}
+
+::: notes
+The gap is widest precisely where the real users are. That's the argument.
+:::
+
+## NumPy already knows
+
+`numpy/_core/src/_simd/checks/cpu_avx512_icl.c`:
+
+```c
+/* BITALG */
+a = _mm512_popcnt_epi8(a);
+/* VPOPCNTDQ */
+a = _mm512_popcnt_epi64(a);
+```
+
+NumPy **probes for the vector popcount instruction** as a CPU feature check.
+
+. . .
+
+[Detected. Dispatched on. Never used by `bitwise_count`.]{.punchline}
+
+::: notes
+The irony slide. The capability detection exists; the loop doesn't take it.
+:::
+
+## And the gap nobody counts: fusion {.smaller}
+
+```python
+np.bitwise_count(a ^ b).sum()   # 3 passes, 1 materialised temp
+```
+
+vs. one fused C loop: `sum += popcount(*a++ ^ *b++)`
+
+A user's LSH benchmarks (GloVe-300d, QPS @64 projections):
+
+| version | QPS |
+|---|---|
+| pure Python | ~single digits |
+| fused C ufunc | 355 |
+| + unrolled | 840 |
+| + GIL released, 4 threads | **2,395** |
+
+[Fusing is worth more than the SIMD gap. Composing ufuncs has a memory-traffic tax.]{.dim}
+
+::: notes
+Fair framing: not bitwise_count's fault — it's the cost of composing any
+ufuncs. But users measuring end-to-end feel it.
+:::
+
+# The close {.center}
+
+## Still not done — and that's the point
+
+```python
+>>> np.bitwise_count(2, dtype='int32')
+TypeError: No loop matching the specified signature ...
+```
+
+`dtype=` means *operation* dtype, not *output* dtype. Fixing it needs a promoter.
+
+::: notes
+The small open bug, as a warm-up for the big one.
+:::
+
+## {.center}
+
+[NumPy already checks whether your CPU has VPOPCNTDQ.]{.punchline}
+
+[It just doesn't use it.]{.punchline}
+
+. . .
+
+[A well-specified contribution — waiting three years.]{.dim}
+
+::: notes
+The handoff. Point at the room. ~23 min mark; Q&A from here.
+:::
+
+## Thank you {.center}
+
+**Ganesh Kathiresan** · NumPy contributor
+
+| | |
+|---|---|
+| The ufunc PR | numpy/numpy **#21429** |
+| The scalar PR | numpy/numpy **#19355** |
+| The 2× paper | Muła, Kurz & Lemire — **arXiv:1611.07612** |
+| These slides | *(link after publish)* |
+
+[Questions — or tell me what *your* bottleneck ufunc is.]{.dim}
+
+::: notes
+Invite Q&A toward "what would you add or speed up" — recruits contributors.
+:::

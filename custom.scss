@@ -1,0 +1,97 @@
+/*-- scss:defaults --*/
+
+$font-family-sans-serif: "Avenir Next", "Segoe UI", Helvetica, sans-serif;
+$font-family-monospace: "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+$body-bg: #141a22;
+$body-color: #e8ecf1;
+$link-color: #6db3f2;
+
+$presentation-heading-color: #f5f8fa;
+$presentation-heading-font-weight: 650;
+$presentation-font-size-root: 30px;
+$code-block-font-size: 0.55em;
+
+/*-- scss:rules --*/
+
+.reveal .slides section {
+  padding-top: 0.2em;
+}
+
+.reveal h2 {
+  font-size: 1.35em;
+  margin-bottom: 0.5em;
+}
+
+.reveal .slide blockquote {
+  border-left: 4px solid #6db3f2;
+  background: #1d2733;
+  padding: 0.4em 0.9em;
+  font-style: italic;
+  font-size: 0.9em;
+  margin: 0.5em 0;
+}
+
+.reveal .slide blockquote .attribution {
+  display: block;
+  margin-top: 0.35em;
+  font-style: normal;
+  font-size: 0.72em;
+  color: #9fb2c4;
+}
+
+.reveal .big-number {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: #6db3f2;
+  line-height: 1.1;
+}
+
+.reveal .dim {
+  color: #9fb2c4;
+  font-size: 0.82em;
+}
+
+.reveal .punchline {
+  font-size: 1.15em;
+  font-weight: 650;
+  color: #ffd166;
+}
+
+.reveal .quiz {
+  font-size: 1.5em;
+  font-weight: 650;
+  color: #f5f8fa;
+  text-align: center;
+  margin: 0.4em 0;
+}
+
+.reveal table {
+  font-size: 0.72em;
+  margin: 0.4em 0;
+}
+
+.reveal table td,
+.reveal table th {
+  padding: 0.22em 0.5em;
+}
+
+.reveal pre {
+  margin: 0.5em 0;
+}
+
+.reveal .slide-number {
+  font-size: 14px;
+}
+
+.reveal .act-marker {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.55em;
+  color: #6db3f2;
+}
+
+.reveal .ladder {
+  font-size: 0.95em;
+  line-height: 1.5;
+}

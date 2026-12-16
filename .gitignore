@@ -1,0 +1,8 @@
+# Quarto render output (reproducible via `quarto render slides.qmd`)
+/.quarto/
+/slides.html
+/slides_files/
+/slides.pdf
+
+# macOS
+.DS_Store

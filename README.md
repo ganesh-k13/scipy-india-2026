@@ -1,0 +1,57 @@
+# Inside NumPy's `np.bitwise_count` — SciPy India 2026
+
+Slides for the accepted talk ([DFQA9E](https://cfp.scipy.in/scipy-india-2026/talk/DFQA9E/)):
+**20 Dec 2026, 10:45, T.T. Jagannathan Auditorium (Hall 1), IIT Madras.**
+30-minute slot: ~23 min talk + Q&A.
+
+## Build
+
+```bash
+quarto render slides.qmd          # → slides.html (self-contained revealjs)
+quarto preview slides.qmd         # live-reload while editing
+```
+
+## Present
+
+- `quarto preview`, then press `s` in the browser for speaker view
+  (speaker notes are embedded on every slide).
+- `f` fullscreen · `.` blackout · `Esc` overview.
+- PDF export: open `slides.html?print-pdf` in Chrome → Print → Save as PDF.
+
+## Structure (5 acts, timings in speaker notes)
+
+| Act | Content | Ends at |
+|---|---|---|
+| Intro | demo, why popcount, timeline | 3 min |
+| I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
+| III | the 17-month ufunc wait, naming argument, phantom stub API | 18 min |
+| IV | JAX/CuPy adoption, downstream users, the OpenQP quote | 21 min |
+| V + close | 22× vs the 2× gap, VPOPCNTDQ, fusion, the handoff | 23 min |
+
+Act II is built around three signposted questions rather than a code tour, and
+includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
+of hands for `8` vs `1`) before the reveal. Dense slides are split so nothing
+overflows at the 30px root font size; `.smaller` is applied to the table-heavy
+ones.
+
+## Attribution
+
+Reviewers and users are referred to by role — "a maintainer", "a user",
+"a downstream maintainer" — not by GitHub handle. The quotes are verbatim from
+public PR threads, so they remain checkable via the PR links on the final slide.
+
+## Before the conference (TODO)
+
+- [ ] Benchmark the loops on ARM (M3 Pro / NEON `CNT`) — either a bonus slide
+      or a stronger closing invitation. Use the `np-test` venv + `spin bench`.
+- [ ] Fill in the slides link on the final slide once published.
+- [ ] Dry run against the clock; Act II is the most compressible if over.
+
+## Sources
+
+All quotes are from public PR threads: numpy/numpy#19355, #21429, gh-16325.
+Code snippets are verbatim from `numpy` `main` (Dec 2026): `generate_umath.py`,
+`loops_autovec.dispatch.c.src`, `npy_math_internal.h.src`,
+`_simd/checks/cpu_avx512_icl.c`. Benchmarks: seiko2plus on #21429 (AVX2/GCC 13.2)
+and softwaredoug.com (LSH in C). Paper: Muła, Kurz & Lemire, arXiv:1611.07612.
