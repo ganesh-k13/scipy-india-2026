@@ -495,17 +495,26 @@ my PR went on to ship their project's own implementation.
 | Domain | Project | Use |
 |---|---|---|
 | Quantum chemistry | OpenQP | determinant phases |
-| Climate / geospatial | cf-python | HEALPix cell depth |
-| Chemoinformatics | bblean | fingerprint similarity |
-| Quantum many-body | FockVMC | fermionic VMC |
-| Post-quantum crypto | ML-DSA analysis | side-channel leakage |
-| Vector search | np-sims | **by the user who unstuck the PR** |
-| Image dedup | DeepixLab | perceptual hash distance |
-| Game engines | Reversi, Avalanche | bitboard mobility |
+| Climate / geospatial | [cf-python](https://github.com/NCAS-CMS/cf-python) | HEALPix cell depth |
+| Chemoinformatics | [bblean](https://github.com/mqcomplab/bblean) | fingerprint similarity |
+| Quantum many-body | [FockVMC](https://github.com/wsmxcz/FockVMC) | fermionic VMC |
+| Post-quantum crypto | [ML-DSA analysis](https://github.com/juliusjh/mmldsa_attack) | side-channel leakage |
+| Vector search | [np-sims](https://github.com/softwaredoug/np-sims) | **by the user who unstuck the PR** |
+| Image dedup | [DeepixLab](https://github.com/iperov/DeepixLab) | perceptual hash distance |
+| Game engines | [Reversi](https://github.com/rcrr/reversi), [Avalanche](https://github.com/SnowballSH/Avalanche) | bitboard mobility |
+
+[Project names link to source. Live on the hosted slides.]{.dim}
 
 ::: notes
-Every row verified on GitHub. The np-sims row closes a loop: the user who
-pushed the PR over the line shipped a library built on it.
+Eight of nine rows link to the exact repo and were re-verified live (HTTP
+200) on 16 Dec 2026.
+
+OpenQP is deliberately NOT linked: the repo I originally read
+(Open-Quantum-Platform/openqp, pyoqp/oqp/library/qdpt2_direct.py) has
+since been removed from that org and is not in any sibling repo, nor in
+ConstLike/openqp which is now the main OpenQP repository. If anyone asks
+where the quote on the next slide comes from, say honestly that the
+source has since moved or been taken down.
 :::
 
 ## The slide I'd frame
