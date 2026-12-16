@@ -31,7 +31,7 @@ execute:
 ```python
 >>> import numpy as np
 >>> np.bitwise_count(np.uint8(0b1011_0010))
-3
+np.uint8(4)
 ```
 
 . . .
@@ -217,7 +217,7 @@ Don't reveal yet; next slide.
 ## Question 1: what comes out?
 
 ::: {.quiz}
-`1`
+`np.uint8(1)`
 :::
 
 ```c
@@ -246,7 +246,8 @@ No object loop in the fast path ⇒ the answer can never exceed 64 ⇒
 
 ```python
 >>> np.bitwise_count(np.array([2**i - 1 for i in range(16)]))
-array([ 0,  1,  2, ..., 15], dtype=uint8)
+array([ 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15],
+      dtype=uint8)
 ```
 
 [One of the few API arguments that ends with a proof instead of a vote.]{.dim}
@@ -644,7 +645,8 @@ ufuncs. But users measuring end-to-end feel it.
 
 ```python
 >>> np.bitwise_count(2, dtype='int32')
-TypeError: No loop matching the specified signature ...
+TypeError: No loop matching the specified signature and casting
+was found for ufunc bitwise_count
 ```
 
 `dtype=` means *operation* dtype, not *output* dtype. Fixing it needs a promoter.
