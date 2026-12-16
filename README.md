@@ -42,7 +42,7 @@ Render output is gitignored — `main` stays source-only.
 | I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
 | III | JAX/CuPy adoption, downstream users in the wild | 13 min |
-| IV + close | the 22× win, the scalar kernel behind it, the handoff | 15 min |
+| IV + close | measured cost vs a 1-op loop, the PR's misleading 22×, the missing AVX-512 target, the handoff | 17 min |
 
 ### Cut for time
 
@@ -54,13 +54,10 @@ All recoverable from git history if the talk is ever given in a longer form:
   still carries the dates, so the shape of the wait remains visible.
 - **The NumPy 2.0 dependency floor** — every observed user pinned above 2.0,
   and the adoption-latency payoff that followed from it.
-- **The quantified performance gap** — the Muła/Kurz/Lemire 2× result, the
-  VPOPCNTDQ probe in `_simd/checks/cpu_avx512_icl.c`, and the ufunc-fusion
-  benchmarks.
+- **The Muła/Kurz/Lemire 2× result** and the ufunc-fusion benchmarks.
 
-Note the last one: the closing slide still asserts that NumPy detects
-VPOPCNTDQ without using it, but the slide that *showed* that code is gone.
-The speaker notes flag this — be ready to back the claim verbally.
+The VPOPCNTDQ slide was cut and then **restored** after fact-checking: the
+claim is true and sharper than first written (see Performance claims below).
 
 Act II is built around three signposted questions rather than a code tour, and
 includes an audience-participation beat (`np.bitwise_count(np.int8(-1))` — show
@@ -98,6 +95,35 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 `?fragments=false` reveals all incremental content at once, so the screenshot
 shows the fullest state of the slide. Slide coordinates are `#/h/v` — Quarto
 nests `##` slides under `#` act dividers, so navigation is two-dimensional.
+
+## Performance claims
+
+Act IV's numbers are measured locally, not quoted from the PR. Benchmark:
+`np.bitwise_count(a, out=o)` against `np.invert(a, out=a)` — one operation,
+identical memory traffic — on 8 MB (cache-resident) arrays, M3 Pro, NumPy
+2.5.1, 16 Dec 2026. Ratios were stable across 256 KB / 1 MB / 8 MB:
+
+| dtype | vs 1-op loop | throughput |
+|---|---|---|
+| `uint32` | 1.01× | 15.5 Gelem/s |
+| `uint64` | 1.31× | 6.0 Gelem/s |
+| `uint8` | 2.41× | 26.0 Gelem/s |
+
+At 64 MB all three converge to memory bandwidth, so a faster kernel buys
+nothing at that size. Re-run before the talk if the machine changes.
+
+Two claims were corrected during fact-checking:
+
+- **The PR's 22× is not a user-visible speedup.** The comparison was
+  `enh_16325_popcount_ufunc_before` against `enh_16325_popcount_ufunc` —
+  both branches of the same unmerged PR. The 269 µs baseline never shipped.
+  The deck now says so explicitly instead of using 22× as a headline.
+- **"NumPy detects VPOPCNTDQ but doesn't use it" is true**, and the reason is
+  stronger than compiler choice: `loops_autovec.dispatch.c.src` is only built
+  for `X86_V3, X86_V2, NEON, VSX2, VX, LSX` (meson.build:1188) — no AVX-512
+  target at all. The only `AVX512_ICL` build target in the tree is
+  `use_intel_sort` (meson.build:981). The slide is phrased as an open
+  question, since the gap is measured but VPOPCNTDQ is not proven to close it.
 
 ## Verification
 
