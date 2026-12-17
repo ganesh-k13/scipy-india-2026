@@ -34,6 +34,34 @@ The workflow fails until that is set.
 
 Render output is gitignored — `main` stays source-only.
 
+### Keep this repo SHA-1 — do not create it with SHA-256
+
+**The GitHub repo must be created with the default SHA-1 object format.** This
+was learned the hard way; don't repeat it.
+
+The remote was first created with the SHA-256 object format. A SHA-1 clone can
+neither push to nor fetch from a SHA-256 remote — the formats do not
+interoperate in either direction — which is what this means:
+
+```
+fatal: the receiving end does not support this repository's hash algorithm
+```
+
+Converting the local repo to SHA-256 fixed the push, but then broke Pages.
+`actions/checkout` runs a plain `git init` with no `--object-format`, so it
+builds a SHA-1 working repo and then asks the SHA-256 remote for a 64-char
+object:
+
+```
+fatal: couldn't find remote ref 49f2de54...09060
+```
+
+`checkout` exposes no input to change this, so it cannot clone a SHA-256 repo
+at all. The deck was reverted to SHA-1 and the remote recreated.
+
+If you ever need SHA-256 here, Actions is not an option — switch Pages to
+"Deploy from a branch" and commit rendered output instead.
+
 ## Structure (4 acts, timings in speaker notes)
 
 | Act | Content | Ends at |
