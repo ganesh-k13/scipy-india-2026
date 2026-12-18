@@ -66,11 +66,11 @@ If you ever need SHA-256 here, Actions is not an option — switch Pages to
 
 | Act | Content | Ends at |
 |---|---|---|
-| Intro | demo, why popcount, timeline | 3 min |
-| I | the high bar for new names, mailing list, "silence is an answer" | 8 min |
-| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
-| III | JAX/CuPy adoption, downstream users in the wild | 13 min |
-| IV | what it costs vs a 1-op loop, and the kernel behind it | 15 min |
+| Intro | demo, why popcount (worked Hamming example), timeline | 3.5 min |
+| I | the high bar for new names, mailing list, "silence is an answer" | 8.5 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13.5 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 15 min |
+| IV | what it costs vs a 1-op loop, and the kernel behind it | 17 min |
 
 ### Cut for time
 
