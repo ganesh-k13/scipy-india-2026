@@ -221,13 +221,23 @@ spine or the room drifts.
 
 . . .
 
+Two defensible readings of the same byte:
+
+```{.text code-line-numbers="false"}
+-1 stored as two's complement   1111 1111   → 8 set bits
+-1 read as a magnitude, abs 1   0000 0001   → 1 set bit
+```
+
 ::: {.quiz}
 `8`?&nbsp;&nbsp;&nbsp; or &nbsp;&nbsp;&nbsp;`1`?
 :::
 
 ::: notes
 Ask for hands. Most say 8 — all bits set in two's complement.
-Don't reveal yet; next slide.
+
+The two rows are the whole point: both answers are defensible, so this
+is a decision somebody had to make, not a thing with a right answer the
+implementer could look up. Don't reveal yet; next slide.
 :::
 
 ## Question 1: what comes out? {.mid}
