@@ -89,9 +89,9 @@ just the source SVG, so the check covers the base64 inlining too.
 |---|---|---|
 | Intro | demo, why popcount (worked Hamming example), timeline | 3.5 min |
 | I | the high bar for new names, the mailing list verdict, merged with an asterisk | 8 min |
-| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
-| III | JAX/CuPy adoption, downstream users in the wild | 14.5 min |
-| IV | what it costs vs a 1-op loop, and the kernel behind it | 16.5 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 14 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 15.5 min |
+| IV | how it compares to the real alternatives, and the kernel behind it | 17.5 min |
 
 ### Cut for time
 
@@ -227,6 +227,18 @@ notes. Last swept 16 Dec 2026: all seven project links return HTTP 200 with the
 One row was dropped in that sweep: a quantum chemistry project whose repo had
 been taken down since the proposal was written. Worth re-running the sweep
 shortly before the talk.
+
+Two scripts in `bench/` back the numeric slides, so nothing in Act II or IV is
+asserted from memory:
+
+| Script | Backs | Check it applies |
+|---|---|---|
+| `bench/hamming_popcount.py` | slide 26, the comparison table | asserts all nine methods return the same distance before timing |
+| `bench/swar_walkthrough.py` | slides 18–19, the SWAR trace | reproduces the trace, then verifies all 65,536 16-bit inputs |
+
+The SWAR constants on slide 18 are NumPy's own `MAGIC16`, read from
+`numpy/_core/src/npymath/npy_math_internal.h.src:79` — not retyped from a
+blog post.
 
 ## Attribution
 

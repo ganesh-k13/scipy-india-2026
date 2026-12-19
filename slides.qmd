@@ -347,25 +347,66 @@ Don't show the raw #if/#elif wall — the ladder *is* the content.
 If someone asks, the real macro is in npy_math_internal.h.src.
 :::
 
-## Tier 3: the 1960s trick still works {.mid}
+## Tier 3: the 1960s trick still works {.tight}
+
+This is the real fallback, verbatim from `npy_math_internal.h.src`:
 
 ```c
-a = a - ((a >> 1) & MAGIC[0]);                /* count pairs    */
-a = (a & MAGIC[1]) + ((a >> 2) & MAGIC[1]);   /* count nibbles  */
-a = (a + (a >> 4)) & MAGIC[2];                /* count bytes    */
-return (a * MAGIC[3]) >> 56;                  /* sum the bytes  */
+a = a - ((a >> 1) & MAGIC[0]);                 /* pairs   */
+a = (a & MAGIC[1]) + ((a >> 2) & MAGIC[1]);    /* nibbles */
+a = (a + (a >> 4)) & MAGIC[2];                 /* bytes   */
+return (a * MAGIC[3]) >> (sizeof(a) - 1) * 8;  /* total   */
 ```
 
-**SWAR** — *SIMD Within A Register*.
+**SWAR** — *SIMD Within A Register*. The masks aren't arbitrary; each one is
+a single repeating field, tiled across the word:
 
-Divide and conquer on the bits themselves: sum adjacent 1-bit fields,
-then 2-bit, then 4-bit. The final multiply smears all byte-sums into the top byte.
+| | 16-bit | the pattern it tiles |
+|---|---|---|
+| `MAGIC[0]` | `0x5555` | `0101 0101 0101 0101` |
+| `MAGIC[1]` | `0x3333` | `0011 0011 0011 0011` |
+| `MAGIC[2]` | `0x0F0F` | `0000 1111 0000 1111` |
+| `MAGIC[3]` | `0x0101` | `0000 0001 0000 0001` |
 
-[~12 operations. No branches. No lookup table. No SIMD unit required.]{.dim}
+[NumPy defines all four widths — `MAGIC8/16/32/64` — and codegen picks one.]{.dim}
 
 ::: notes
-30 seconds of joy for the bit-twiddling fans. This is the crowd-pleaser
-of Act II — deliver it with some delight.
+The one idea to land: this code never counts bits. It *adds numbers that
+happen to be stored next to each other*, and the masks are what keep those
+numbers from spilling into each other.
+
+Each step doubles the field width and halves the field count: 1→2→4→8 bits.
+Next slide runs it.
+:::
+
+## Watch it run — 16 bits, nine ones
+
+```{.text code-line-numbers="false"}
+a            1011 0010 1111 0001      ← slide 1's byte, and one more
+
+1. pairs     01 10 00 01 10 10 00 01   every 2-bit field = its own count
+2. nibbles   0011 0001 0100 0001       →  3    1    4    1
+3. bytes     00000100 00000101         →    4         5      ← slide 1: 4 ✓
+4. ×0x0101   00001001 00000101  >> 8   →  9                  ← 4 + 5
+```
+
+Step 1 is the only subtle one: subtracting the high bit of each pair turns
+`11`→`10`, `10`→`01`, `01`→`01`, `00`→`00` — the count, in place.
+
+[~12 operations, no branches, no table, no SIMD unit. Step 4 is a multiply used as an adder.]{.dim}
+
+::: notes
+Walk it. Point at the nibble counts 3-1-4-1, then the byte counts 4 and 5,
+then 9 in the top byte. Deliver with delight — this is the crowd-pleaser
+of Act II.
+
+Why the final multiply works: 0x0101 tiles a 1 into every byte, so
+multiplying sums every byte into the top byte, and the shift reads it out.
+That is one instruction doing the final horizontal add.
+
+Shown at 16 bits so it fits on a slide; the 64-bit version is identical with
+wider masks and a 56-bit shift. The arithmetic here is verified, not
+illustrative — bench/ has the script if anyone wants it.
 :::
 
 ## Question 3: what breaks? {.center}
@@ -415,7 +456,7 @@ The packager was still on vs2017.
 [A green CI badge is a claim about your matrix, not about reality.]{.punchline}
 
 ::: notes
-End of Act II — ~13 min mark. This is the act's payoff and the most
+End of Act II — ~14 min mark. This is the act's payoff and the most
 portable lesson in the talk.
 :::
 
@@ -455,7 +496,7 @@ my PR went on to ship their project's own implementation.
 [Project names link to source. Live on the hosted slides.]{.dim}
 
 ::: notes
-End of Act III — ~14.5 min mark.
+End of Act III — ~15.5 min mark.
 
 Every row links to the exact repo; all re-verified live (HTTP 200) on
 16 Dec 2026, with the usage confirmed in the source file.
@@ -556,7 +597,7 @@ numbers it largely works. That is the note to end Act IV on.
 ::::
 
 ::: notes
-~16.5 min mark; Q&A from here.
+~17.5 min mark; Q&A from here.
 
 Invite Q&A toward "what would you add or speed up" — recruits contributors.
 :::
