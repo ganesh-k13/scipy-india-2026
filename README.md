@@ -157,19 +157,48 @@ nests `##` slides under `#` act dividers, so navigation is two-dimensional.
 
 ## Performance claims
 
-Act IV's numbers are measured locally, not quoted from the PR. Benchmark:
-`np.bitwise_count(a, out=o)` against `np.invert(a, out=a)` — one operation,
-identical memory traffic — on 8 MB (cache-resident) arrays, M3 Pro, NumPy
-2.5.1, 16 Dec 2026. Ratios were stable across 256 KB / 1 MB / 8 MB:
+Act IV's numbers are measured locally, not quoted from the PR. Script:
+`bench/hamming_popcount.py`. M3 Pro, NumPy 2.5.1, gmpy2 2.3.2,
+bitarray 3.13.0. Run-to-run variance is ~3%, so the slide rounds.
 
-| dtype | vs 1-op loop | throughput |
+### Slide 26 — against the real alternatives
+
+Task: total Hamming distance between two packed bit-vectors, i.e. the
+`np.bitwise_count(a ^ b).sum()` idiom from slide 3, on 8 MB operands.
+**Every method is asserted to return the identical distance before it is
+timed.** Best of 15; ratios held at 1 / 8 / 32 MB.
+
+| Method | 8 MB | vs ufunc |
 |---|---|---|
-| `uint32` | 1.01× | 15.5 Gelem/s |
-| `uint64` | 1.31× | 6.0 Gelem/s |
-| `uint8` | 2.41× | 26.0 Gelem/s |
+| `bitarray.count()` | 0.39 ms | 0.74× |
+| `gmpy2.popcount` | 0.40 ms | 0.77× |
+| `int.bit_count()` on a bigint | 0.41 ms | 0.78× |
+| **`np.bitwise_count(a ^ b).sum()`** | **0.52 ms** | **1.00×** |
+| SWAR in NumPy array ops | 2.52 ms | 4.84× |
+| 256-entry LUT, fancy index | 7.88 ms | 15.16× |
+| `np.unpackbits(...).sum()` | 12.25 ms | 23.58× |
+| Python loop over `int.bit_count()` | 51.30 ms | 98.73× |
 
-At 64 MB all three converge to memory bandwidth, so a faster kernel buys
-nothing at that size. Re-run before the talk if the machine changes.
+The three faster rows are measured with the data **already** in their native
+form. The conversion is what kills them: taking a NumPy array into a Python
+bigint and counting there measured **15.7× slower** than the ufunc. That
+caveat belongs on the slide whenever this table is quoted — without it the
+0.8× row is misleading.
+
+Why they win at all: they fuse XOR and popcount into a single pass over a
+contiguous buffer, where NumPy materialises an intermediate array.
+
+### Kernel headroom (now speaker-notes only)
+
+Against `np.invert` — one operation, identical memory traffic — on 8 MB
+cache-resident arrays, stable across 256 KB / 1 MB / 8 MB: `uint32` 1.01×,
+`uint64` 1.31×, `uint8` 2.41× (throughputs 15.5 / 6.0 / 26.0 Gelem/s, where
+Gelem/s counts array *elements*, not bytes, so it is not comparable between
+rows). So counting the bits of a 32-bit word costs the same as inverting it
+— the loop is at its floor. At 64 MB all three converge to memory bandwidth
+and a faster kernel buys nothing.
+
+Re-run everything before the talk if the machine changes.
 
 Two findings from fact-checking. Neither is in the deck any more, but both
 are worth keeping — the first is a trap, the second is a real open question.

@@ -468,31 +468,44 @@ is something an audience member can verify from their seat.
 
 # Act IV — So, is it fast? {.center}
 
-## Mostly, yes {.mid}
+## Mostly, yes {.tight}
 
-How much does counting bits cost over *touching* the same memory?
-Measured against `np.invert` — one operation, identical traffic:
+Same job as slide 3 — `np.bitwise_count(a ^ b).sum()` over two 8 MB
+bit-vectors — against everything else you could actually write:
 
-| dtype | vs a 1-op loop | throughput |
-|---|---|---|
-| `uint32` | **1.01×** | 15.5 Gelem/s |
-| `uint64` | 1.31× | 6.0 Gelem/s |
-| `uint8` | 2.41× | 26.0 Gelem/s |
+| How you'd otherwise do it | vs the ufunc |
+|---|---|
+| Python loop over `int.bit_count()` | **~100× slower** |
+| `np.unpackbits(...).sum()` — the pre-2.0 idiom | 24× slower |
+| 256-entry lookup table, fancy index | 15× slower |
+| SWAR by hand in NumPy array ops | 5× slower |
+| `gmpy2.popcount`, `bitarray.count()` | **0.8× — faster** |
 
-For 32-bit, **counting the bits costs the same as inverting them.**
-The loop is already at its floor.
+It beats every idiom you'd write in NumPy. The only things that beat *it*
+are dedicated bit-vector libraries — and only while your data already lives
+in their format.
 
-[M3 Pro, NumPy 2.5.1, 8 MB arrays — cache-resident, so this is compute, not bandwidth.]{.dim}
+[M3 Pro, NumPy 2.5.1. Best of 15; all nine agree on the distance. Stable at 1/8/32 MB.]{.dim}
 
 ::: notes
-Measured on my own machine on 16 Dec 2026, not quoted from the PR. Ratios
-were stable at 256KB / 1MB / 8MB, so this is the compute-bound regime. At
-64MB everything converges to memory bandwidth and all three ratios go to
-~1.0 — a faster kernel would buy nothing at that size.
+Measured on my own machine, not quoted from the PR. Every method is
+verified to produce the same Hamming distance before it is timed — the
+numbers are meaningless otherwise.
 
-If asked why uint8 is the outlier: that is the case NEON's CNT handles
-natively, byte-wise, so it is the one I would most expect to already be
-optimal. It isn't. I don't have a disassembly to explain why.
+The last row is the honest one and worth not skipping. gmpy2 and bitarray
+really are ~20% faster, because they fuse XOR and popcount into one pass
+over a contiguous buffer, where NumPy materialises an intermediate array.
+But that advantage survives only if the data is already an mpz or a
+bitarray. Converting a NumPy array into a Python bigint first and then
+counting measured ~16x SLOWER than the ufunc — the conversion costs far
+more than the count.
+
+So: if you live in NumPy, this is the fastest thing available to you, and
+it is not close.
+
+If asked "could the kernel itself be faster": against np.invert — one op,
+identical memory traffic — uint32 is 1.01x, i.e. counting the bits costs
+the same as inverting them. The loop is already at its floor.
 :::
 
 ## And here is the entire kernel {.mid}
