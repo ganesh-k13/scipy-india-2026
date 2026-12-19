@@ -520,15 +520,24 @@ numbers it largely works. That is the note to end Act IV on.
 
 ## Thank you {.center .mid}
 
+:::: {.columns}
+::: {.column width="70%"}
 **Ganesh Kathiresan** · NumPy contributor
 
 | | |
 |---|---|
-| The ufunc PR | numpy/numpy **#21429** |
-| The scalar PR | numpy/numpy **#19355** |
-| These slides | [ganesh-k13.github.io/scipy-india-2026](https://ganesh-k13.github.io/scipy-india-2026) |
+| Ufunc PR | numpy/numpy **#21429** |
+| Scalar PR | numpy/numpy **#19355** |
+| Slides | [ganesh-k13.github.io/scipy-india-2026](https://ganesh-k13.github.io/scipy-india-2026) |
 
 [Questions — or tell me what *your* bottleneck ufunc is.]{.dim}
+:::
+::: {.column width="30%"}
+![](images/linkedin-qr.svg){width="88%" fig-alt="QR code linking to linkedin.com/in/ganesh-kathiresan"}
+
+[Let's connect]{.dim}
+:::
+::::
 
 ::: notes
 ~17 min mark; Q&A from here.

@@ -62,6 +62,27 @@ at all. The deck was reverted to SHA-1 and the remote recreated.
 If you ever need SHA-256 here, Actions is not an option — switch Pages to
 "Deploy from a branch" and commit rendered output instead.
 
+### Regenerating the LinkedIn QR
+
+`images/linkedin-qr.svg` is generated, not hand-drawn. It was produced locally
+(deliberately — an online QR service would mean handing a third party a
+personal profile URL):
+
+```bash
+python3 -m venv /tmp/qrvenv && /tmp/qrvenv/bin/pip install segno
+/tmp/qrvenv/bin/python -c "
+import segno
+segno.make('https://www.linkedin.com/in/ganesh-kathiresan/', error='Q').save(
+    'images/linkedin-qr.svg', scale=10, border=4, dark='#141a22', light='#ffffff')"
+```
+
+Error level `Q` costs the same 33 modules as `M` for this URL, so it is free
+robustness. Dark modules on a white tile, not inverted — inverted codes are
+unreliable on some scanners, which is not a risk worth taking from a projector.
+
+Verified by decoding it back out of a screenshot of the *rendered* slide, not
+just the source SVG, so the check covers the base64 inlining too.
+
 ## Structure (4 acts, timings in speaker notes)
 
 | Act | Content | Ends at |
