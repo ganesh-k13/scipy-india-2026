@@ -315,7 +315,7 @@ This is literally the template I pointed new contributors at.
 
 How do you count 64 bits without 64 iterations?
 
-[NumPy asks three times, in order.]{.dim}
+[NumPy asks three questions, in order.]{.dim}
 
 ::: notes
 Set up the ladder. This is the fun slide of Act II.
