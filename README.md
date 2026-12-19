@@ -88,10 +88,10 @@ just the source SVG, so the check covers the base64 inlining too.
 | Act | Content | Ends at |
 |---|---|---|
 | Intro | demo, why popcount (worked Hamming example), timeline | 3.5 min |
-| I | the high bar for new names, mailing list, "silence is an answer" | 8.5 min |
-| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13.5 min |
-| III | JAX/CuPy adoption, downstream users in the wild | 15 min |
-| IV | what it costs vs a 1-op loop, and the kernel behind it | 17 min |
+| I | the high bar for new names, the mailing list verdict, merged with an asterisk | 8 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder + SWAR, what breaks | 13 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 14.5 min |
+| IV | what it costs vs a 1-op loop, and the kernel behind it | 16.5 min |
 
 ### Cut for time
 
@@ -103,6 +103,11 @@ All recoverable from git history if the talk is ever given in a longer form:
   still carries the dates, so the shape of the wait remains visible.
 - **The NumPy 2.0 dependency floor** — every observed user pinned above 2.0,
   and the adoption-latency payoff that followed from it.
+- **"In open source, silence is an answer."** — a standalone punchline slide
+  closing Act I. The maintainer quote it rested on ("I interpret the lack of
+  positive response as 'no support'") is still on the preceding slide and makes
+  the same point in the maintainer's own words, so the restatement was
+  redundant.
 - **Everything pitching future contributions** — the missing AVX-512 build
   target, the `dtype=` promoter bug, the Muła/Kurz/Lemire 2× result, the
   ufunc-fusion benchmarks, and the "here is a good first issue" handoff. Cut
