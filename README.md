@@ -183,7 +183,8 @@ public PR threads, so they remain checkable via the PR links on the final slide.
 
 - [ ] Benchmark the loops on ARM (M3 Pro / NEON `CNT`) — either a bonus slide
       or a stronger closing invitation. Use the `np-test` venv + `spin bench`.
-- [ ] Fill in the slides link on the final slide once published.
+- [x] Slides link on the final slide: <https://ganesh-k13.github.io/scipy-india-2026>
+      — verify it actually serves once the remote is recreated and Pages is on.
 - [ ] Dry run against the clock; Act II is the most compressible if over.
 
 ## Sources

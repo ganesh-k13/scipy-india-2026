@@ -51,13 +51,14 @@ Pack anything into bits, and **popcount becomes your distance metric**:
 distance = np.bitwise_count(a ^ b).sum()   # Hamming distance
 ```
 
-`^` marks the bits that disagree, `bitwise_count` counts them, `.sum()` totals:
+A fingerprint spans many words, so count *per word* and total across them:
 
 ```{.text code-line-numbers="false"}
-a       1011 0010
-b       1001 0110
-a ^ b   0010 0100   ← the 2 bits where they disagree
-                2   ← np.bitwise_count(a ^ b)  ⇒  distance 2
+a         1011 0010   1111 0000
+b         1001 0110   1111 0001
+a ^ b     0010 0100   0000 0001   ← bits where they disagree
+count             2           1   ← np.bitwise_count(a ^ b)
+                      sum = 3     ← .sum()  ⇒  distance 3
 ```
 
 :::: {.columns}
@@ -121,7 +122,7 @@ Timing: 1 min. End of intro — 3.5 min mark.
 
 Not a question about whether the code was *correct*.
 
-A question about whether the code should **exist**.
+A question about whether it should exist **here**.
 
 ::: notes
 Key beat: the first gate is namespace economics, not correctness.
@@ -215,7 +216,7 @@ spine or the room drifts.
 
 ## Question 1: what comes out? {.center}
 
-[Quick — what does this return?]{.dim}
+[what does this return?]{.dim}
 
 [`np.bitwise_count(np.int8(-1))`]{.quiz}
 
@@ -335,7 +336,8 @@ version — so split the word, count both halves, add.
 
 . . .
 
-[Three tiers, one `#if`. Every clause is a scar.]{.dim}
+[Three tiers, one `#if`. Tiers 2 and 3 exist because a platform refused
+tier&nbsp;1.]{.dim}
 
 ::: notes
 Don't show the raw #if/#elif wall — the ladder *is* the content.
@@ -524,7 +526,7 @@ numbers it largely works. That is the note to end Act IV on.
 |---|---|
 | The ufunc PR | numpy/numpy **#21429** |
 | The scalar PR | numpy/numpy **#19355** |
-| These slides | *(link after publish)* |
+| These slides | [ganesh-k13.github.io/scipy-india-2026](https://ganesh-k13.github.io/scipy-india-2026) |
 
 [Questions — or tell me what *your* bottleneck ufunc is.]{.dim}
 
