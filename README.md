@@ -87,11 +87,11 @@ just the source SVG, so the check covers the base64 inlining too.
 
 | Act | Content | Ends at |
 |---|---|---|
-| Intro | demo, why popcount (worked Hamming example), timeline | 3.5 min |
-| I | the high bar for new names, the mailing list verdict, merged with an asterisk | 8 min |
-| II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 13 min |
-| III | JAX/CuPy adoption, downstream users in the wild | 14.5 min |
-| IV | how it compares to the real alternatives, and the kernel behind it | 16.5 min |
+| Intro | demo, the six fields that pack bits, the Hamming one-liner worked by hand, timeline | 4 min |
+| I | the high bar for new names, the mailing list verdict, merged with an asterisk | 8.5 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 13.5 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 15 min |
+| IV | how it compares to the real alternatives, and the kernel behind it | 17 min |
 
 ### Cut for time
 

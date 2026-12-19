@@ -45,7 +45,33 @@ Then the numbers land harder. Timing: 30s.
 
 ## Why would anyone care about counting bits? {.tight}
 
-Pack anything into bits, and **popcount becomes your distance metric**:
+Whole fields pack their data into bits. Then one bit means one *fact*:
+
+| Field | One bit means | Popcount gives you |
+|---|---|---|
+| Chemoinformatics | a substructure is present | fingerprint similarity |
+| Vector search | the sign of one random projection | approximate cosine distance |
+| Image dedup | one bit of a perceptual hash | near-duplicate detection |
+| Quantum many-body | an orbital is occupied | the sign of a fermionic term |
+| Game engines | a square is occupied | material and mobility counts |
+| Climate / geospatial | part of a packed HEALPix index | the cell's depth |
+
+[Every row is a real `np.bitwise_count` user today — we'll meet them by name in Act III.]{.dim}
+
+::: notes
+Don't read the table out. Pick two and say them properly — chemoinformatics
+and bitboards land fastest with a mixed room — then move on.
+
+The point of the slide is only this: packing into bits is not a niche trick,
+it is how six unrelated fields all represent their data. Which is why the
+*next* slide matters.
+
+Timing: 1 min.
+:::
+
+## So popcount *is* the distance metric {.mid}
+
+Two bit-vectors, one line:
 
 ```python
 distance = np.bitwise_count(a ^ b).sum()   # Hamming distance
@@ -61,32 +87,20 @@ count             2           1   ← np.bitwise_count(a ^ b)
                       sum = 3     ← .sum()  ⇒  distance 3
 ```
 
-:::: {.columns}
-::: {.column width="50%"}
-- Molecular fingerprints
-- LSH signatures
-- Perceptual hashes
-:::
-::: {.column width="50%"}
-- Determinant phases
-- Bitboards (chess)
-- HEALPix cell depth
-:::
-::::
-
-[Every one of those is a real `np.bitwise_count` user today. We'll meet them.]{.dim}
+[`^` finds the disagreements. Counting them is the whole measurement.]{.punchline}
 
 ::: notes
-Walk the four lines out loud, slowly — this is the one place the whole talk's
-premise gets made concrete. Read down the two bytes, point at the two columns
-that differ, then land on the 2. Values are real: `0b1011_0010` is the same
-byte as the opening slide, so call that back.
+Walk the five lines out loud, slowly — this is the one place the whole talk's
+premise gets made concrete. Read down the two bytes, point at the columns that
+differ, then land on 3. Values are real, and `1011 0010` is the same byte as
+the opening slide, so call that back.
 
-Then: "that's two bytes; now do it for a million-bit fingerprint, a few
-million times" — which is why it needed to be a ufunc rather than a method.
+Then the setup for everything after: "that's two bytes. Now do it for a
+million-bit fingerprint, a few million times." That is why it had to be a
+ufunc and not a method — and Act IV measures what it would have cost you to
+write this yourself.
 
-Each bullet is a repo I show in Act III — a promise, not a hypothetical.
-Timing: 2 min.
+Timing: 1.5 min.
 :::
 
 ## The timeline {.mid}
@@ -106,7 +120,7 @@ Timing: 2 min.
 
 ::: notes
 Set the frame: this talk's thesis is that the code is the easy half.
-Timing: 1 min. End of intro — 3.5 min mark.
+Timing: 1 min. End of intro — 4 min mark.
 :::
 
 # Act I — The hardest part isn't the code {.center}
@@ -182,7 +196,7 @@ Four months of review bought me a method on scalars —
 and permission to come back later for the real thing.
 
 ::: notes
-End of Act I — ~8 min mark.
+End of Act I — ~8.5 min mark.
 Transition: "So what did the C actually have to do?"
 :::
 
@@ -431,7 +445,7 @@ The packager was still on vs2017.
 [A green CI badge is a claim about your matrix, not about reality.]{.punchline}
 
 ::: notes
-End of Act II — ~13 min mark. This is the act's payoff and the most
+End of Act II — ~13.5 min mark. This is the act's payoff and the most
 portable lesson in the talk.
 :::
 
@@ -471,7 +485,7 @@ my PR went on to ship their project's own implementation.
 [Project names link to source. Live on the hosted slides.]{.dim}
 
 ::: notes
-End of Act III — ~14.5 min mark.
+End of Act III — ~15 min mark.
 
 Every row links to the exact repo; all re-verified live (HTTP 200) on
 16 Dec 2026, with the usage confirmed in the source file.
@@ -572,7 +586,7 @@ numbers it largely works. That is the note to end Act IV on.
 ::::
 
 ::: notes
-~16.5 min mark; Q&A from here.
+~17 min mark; Q&A from here.
 
 Invite Q&A toward "what would you add or speed up" — recruits contributors.
 :::
