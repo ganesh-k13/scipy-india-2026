@@ -89,9 +89,9 @@ just the source SVG, so the check covers the base64 inlining too.
 |---|---|---|
 | Intro | demo, why popcount (worked Hamming example), timeline | 3.5 min |
 | I | the high bar for new names, the mailing list verdict, merged with an asterisk | 8 min |
-| II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 14 min |
-| III | JAX/CuPy adoption, downstream users in the wild | 15.5 min |
-| IV | how it compares to the real alternatives, and the kernel behind it | 17.5 min |
+| II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 13 min |
+| III | JAX/CuPy adoption, downstream users in the wild | 14.5 min |
+| IV | how it compares to the real alternatives, and the kernel behind it | 16.5 min |
 
 ### Cut for time
 
@@ -103,6 +103,11 @@ All recoverable from git history if the talk is ever given in a longer form:
   still carries the dates, so the shape of the wait remains visible.
 - **The NumPy 2.0 dependency floor** — every observed user pinned above 2.0,
   and the adoption-latency payoff that followed from it.
+- **"The whole feature is a seven-line form"** — the `generate_umath.py`
+  `Ufunc(...)` entry, with `out='B'` and `TD(P, f='bit_count')` annotated.
+  Interesting as codegen trivia, but it argued nothing the talk still needs:
+  the `uint8` proof stands on its own slide, and Python parity now lands on
+  the Zen of Python slide instead.
 - **"In open source, silence is an answer."** — a standalone punchline slide
   closing Act I. The maintainer quote it rested on ("I interpret the lack of
   positive response as 'no support'") is still on the preceding slide and makes
@@ -257,7 +262,7 @@ public PR threads, so they remain checkable via the PR links on the final slide.
 ## Sources
 
 All quotes are from public PR threads: numpy/numpy#19355, #21429, gh-16325.
-Code snippets are verbatim from `numpy` `main` (Dec 2026): `generate_umath.py`,
+Code snippets are verbatim from `numpy` `main` (Dec 2026):
 `loops_autovec.dispatch.c.src`, `npy_math_internal.h.src`,
 `_simd/checks/cpu_avx512_icl.c`. Benchmarks: seiko2plus on #21429 (AVX2/GCC 13.2)
 and softwaredoug.com (LSH in C). Paper: Muła, Kurz & Lemire, arXiv:1611.07612.
