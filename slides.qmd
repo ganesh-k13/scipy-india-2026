@@ -233,7 +233,7 @@ is a decision somebody had to make, not a thing with a right answer the
 implementer could look up. Don't reveal yet; next slide.
 :::
 
-## Question 1: what comes out? {.mid}
+## Question 1: what comes out? {.tight}
 
 ::: {.quiz}
 `np.uint8(1)`
@@ -245,15 +245,26 @@ return npy_popcountu(a < 0 ? -a : a);
 ```
 
 Signed input counts the bits of `abs(a)` — **not** the two's-complement bits.
+Python's own `int.bit_count()` agrees: `(-1).bit_count()` is `1`.
 
 . . .
 
-Somebody had to *decide* that. It's documented behaviour now,
-and it will be for as long as NumPy exists.
+> Special cases aren't special enough to break the rules.
+> [— The Zen of Python](https://peps.python.org/pep-0020/){.attribution}
+
+Negatives don't get their own rule. Somebody had to *decide* that — and it's
+documented behaviour for as long as NumPy exists.
 
 ::: notes
 The point: "small" functions still carry irreversible semantic choices.
 This is the slide that makes API design feel real.
+
+Worth saying out loud: NumPy did not invent the abs() rule, it followed
+Python. A Python int has no fixed width, so two's complement isn't even
+definable there — abs() is the only coherent answer. The ufunc inherits
+that rather than inventing fixed-width semantics for the signed dtypes.
+So the Zen line cuts the way it reads: the special case did not get to
+break the rule.
 :::
 
 ## And the output dtype is provable {.mid}
