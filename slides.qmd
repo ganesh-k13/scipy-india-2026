@@ -538,10 +538,10 @@ identical memory traffic — uint32 is 1.01x, i.e. counting the bits costs
 the same as inverting them. The loop is already at its floor.
 :::
 
-## The kernel is one scalar line {.tight}
+## The SIMD Dispatch {.tight}
 
-No intrinsics, no hand-written SIMD. The C counts **one** element — then the
-compiler packs as many as the register holds and counts them in one step:
+Not one intrinsic in it. The C counts **one** element; the compiler packs as
+many as the register holds and counts them in a single instruction:
 
 ```{.text code-line-numbers="false"}
 plain register   64-bit    [   a0   ]                         1 × uint64
