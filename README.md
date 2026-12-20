@@ -92,7 +92,7 @@ just the source SVG, so the check covers the base64 inlining too.
 | II | three questions: what type comes out (with an audience quiz), the fallback ladder, SWAR walked through step by step, what breaks | 13.5 min |
 | III | JAX/CuPy adoption, downstream users in the wild | 15 min |
 | IV | how it compares to the real alternatives, and the kernel behind it | 17 min |
-| Close | five takeaways, three of which are about people | 18.5 min |
+| Close | five takeaways; the people-vs-code point is spoken, not on the slide | 18.5 min |
 
 ### Cut for time
 
@@ -264,6 +264,7 @@ public PR threads, so they remain checkable via the PR links on the final slide.
 
 All quotes are from public PR threads: numpy/numpy#19355, #21429, gh-16325.
 Code snippets are verbatim from `numpy` `main` (Dec 2026):
-`loops_autovec.dispatch.c.src`, `npy_math_internal.h.src`,
+`npy_math_internal.h.src` (on slides), `loops_autovec.dispatch.c.src` and
+`meson.build` (speaker notes only),
 `_simd/checks/cpu_avx512_icl.c`. Benchmarks: seiko2plus on #21429 (AVX2/GCC 13.2)
 and softwaredoug.com (LSH in C). Paper: Muła, Kurz & Lemire, arXiv:1611.07612.

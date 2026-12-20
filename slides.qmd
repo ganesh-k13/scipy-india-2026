@@ -538,30 +538,48 @@ identical memory traffic — uint32 is 1.01x, i.e. counting the bits costs
 the same as inverting them. The loop is already at its floor.
 :::
 
-## And here is the entire kernel {.mid}
+## The kernel is one scalar line {.tight}
 
-```c
-NPY_NO_EXPORT void NPY_CPU_DISPATCH_CURFX(@TYPE@_bitwise_count)
-(char **args, npy_intp const *dimensions, npy_intp const *steps, void *func)
-{
-    UNARY_LOOP_FAST(@type@, npy_ubyte, *out = npy_popcount@c@(in));
-}
+No intrinsics, no hand-written SIMD. The C counts **one** element — then the
+compiler packs as many as the register holds and counts them in one step:
+
+```{.text code-line-numbers="false"}
+plain register   64-bit    [   a0   ]                         1 × uint64
+
+                           ┌────┬────┬────┬────┐
+vector  128-bit            │ a0 │ a1 │ a2 │ a3 │              4 × uint32
+NEON · SSE · VSX2 · VX     └────┴────┴────┴────┘             16 × uint8
+
+                           ┌────┬────┬────┬────┬────┬────┬────┬────┐
+vector  256-bit            │ a0 │ a1 │ a2 │ a3 │ a4 │ a5 │ a6 │ a7 │   8 × uint32
+AVX2  (X86_V3)             └────┴────┴────┴────┴────┴────┴────┴────┘  32 × uint8
 ```
 
-A **scalar** popcount per element. No intrinsics, no hand-written SIMD —
-vectorisation is delegated entirely to the compiler.
+Narrower dtype ⇒ more lanes ⇒ more counts per instruction. That is why `uint8`
+moves the most elements per second.
 
-[Which, on the numbers we just saw, it mostly does rather well.]{.dim}
+[NumPy builds this one loop for six targets. 256-bit is the widest of them.]{.dim}
 
 ::: notes
-Be careful not to over-claim here. On x86 the maintainer who added the
-auto-vectorization reported that GCC "defaulted to using the standard
-popcnt instruction without additional optimizations" — but I have not
-disassembled the ARM build, and the uint32 parity result suggests the
-compiler is doing a good job there.
+The idea to land: the speed did not come from writing SIMD, it came from
+writing something a compiler could widen, then letting it.
 
-The honest framing: this is a compiler-trust strategy, and on these
-numbers it largely works. That is the note to end Act IV on.
+Be careful not to over-claim. On x86 the maintainer who added the
+auto-vectorization reported that GCC "defaulted to using the standard
+popcnt instruction without additional optimizations" — I have not
+disassembled the ARM build, and the uint32 parity result suggests the
+compiler is doing well there.
+
+If anyone asks for the source: loops_autovec.dispatch.c.src, one line —
+UNARY_LOOP_FAST(@type@, npy_ubyte, *out = npy_popcount@c@(in)).
+
+Dispatch list is X86_V3, X86_V2, NEON, VSX2, VX, LSX (meson.build:1189).
+X86_V4 — AVX-512, 512-bit — is deliberately absent, so no 512-bit version of
+this loop is ever built. Don't volunteer that unless asked; it opens a
+question the talk no longer has time for.
+
+The honest framing: this is a compiler-trust strategy, and on these numbers
+it largely works. That is the note to end Act IV on.
 :::
 
 ## Five things I'd take away {.tight}
@@ -574,8 +592,6 @@ numbers it largely works. That is the note to end Act IV on.
 - **Merging was the midpoint.** Asked 2020 · merged 2023 · shipped 2024 · still refining.
 :::
 
-[Three of those five are about people, not code.]{.punchline}
-
 ::: notes
 This is the slide to slow down on — it is the argument of the whole talk in
 one place, and the one thing a listener might actually reuse next week.
@@ -583,8 +599,9 @@ one place, and the one thing a listener might actually reuse next week.
 Reveal them one at a time. Don't re-explain any of them; each is a callback
 and the room has already seen the evidence.
 
-The punchline is the thesis: if you came expecting a performance talk, the
-scoreboard is that the social half was the expensive half.
+Say the thesis rather than showing it: if you came expecting a performance
+talk, the scoreboard is that the social half was the expensive half — three
+of these five are about people, not code.
 
 Timing: 1.5 min.
 :::
