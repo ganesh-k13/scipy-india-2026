@@ -1,7 +1,7 @@
 ---
 title: "Inside NumPy's `np.bitwise_count`"
 subtitle: "API design, SIMD dispatch, and the long tail of merging"
-author: "Ganesh Kathiresan · NumPy maintainer"
+author: "Ganesh Kathiresan · NumPy Maintainer"
 date: "2026-12-20"
 institute: "SciPy India 2026 · T.T. Jagannathan Auditorium, IIT Madras"
 format:
@@ -564,11 +564,36 @@ The honest framing: this is a compiler-trust strategy, and on these
 numbers it largely works. That is the note to end Act IV on.
 :::
 
+## Five things I'd take away {.tight}
+
+::: incremental
+- **The code was never the gate.** Four months of review bought a scalar method.
+- **"Small" functions make forever decisions.** `bitwise_count(-1)` is `1`, by choice.
+- **Portability is a ladder.** The hardware, then the compiler, then a 1960s trick.
+- **A green CI badge is a claim about your matrix,** not about reality.
+- **Merging was the midpoint.** Asked 2020 · merged 2023 · shipped 2024 · still refining.
+:::
+
+[Three of those five are about people, not code.]{.punchline}
+
+::: notes
+This is the slide to slow down on — it is the argument of the whole talk in
+one place, and the one thing a listener might actually reuse next week.
+
+Reveal them one at a time. Don't re-explain any of them; each is a callback
+and the room has already seen the evidence.
+
+The punchline is the thesis: if you came expecting a performance talk, the
+scoreboard is that the social half was the expensive half.
+
+Timing: 1.5 min.
+:::
+
 ## Thank you {.center .mid}
 
 :::: {.columns}
 ::: {.column width="70%"}
-**Ganesh Kathiresan** · NumPy maintainer
+**Ganesh Kathiresan** · NumPy Maintainer
 
 | | |
 |---|---|
@@ -586,7 +611,7 @@ numbers it largely works. That is the note to end Act IV on.
 ::::
 
 ::: notes
-~17 min mark; Q&A from here.
+~18.5 min mark; Q&A from here.
 
 Invite Q&A toward "what would you add or speed up" — recruits contributors.
 :::
